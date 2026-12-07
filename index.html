@@ -69,6 +69,11 @@
     body.has-banner .hero{padding-top:calc(7rem + 2.2rem)}
     .nav-toggle{display:none}
     @media(max-width:600px){.nav-links{display:none}.nav-toggle{display:block;background:none;border:none;cursor:pointer;padding:0.5rem}.nav-toggle span{display:block;width:24px;height:2px;background:#1a1a1a;margin:5px 0}.hero{grid-template-columns:1fr;padding-top:6rem}}
+    .committee-band{padding-top:0}
+    .committee-band .newsletter-band-inner{border-top:0}
+    .committee-band .newsletter-copy p:last-child{max-width:52ch}
+    .committee-apply{display:inline-block;text-align:center;text-decoration:none}
+    .committee-deadline a{border-bottom:1px solid currentColor}
   </style>
 
   <!-- Styles (async) -->
@@ -180,6 +185,21 @@
           </button>
         </div>
       </form>
+    </div>
+  </section>
+
+  <section id="committee" class="newsletter-band committee-band" aria-labelledby="committee-title">
+    <div class="newsletter-band-inner">
+      <div class="newsletter-mark" aria-hidden="true"></div>
+      <div class="newsletter-copy">
+        <h2 id="committee-title">Join committee</h2>
+        <p>A new term means new ambitions! CAISH is looking to expand its student committee, and we would love to see an application from you. We also have an open call for those with ideas that don&rsquo;t fit the scope of a committee member.</p>
+      </div>
+      <!-- Committee applications close 13 December 2026, 23:59 AoE. Remove this section after that. -->
+      <div class="newsletter-form">
+        <a class="newsletter-submit committee-apply" href="https://airtable.com/appJHPLBwGSa1eM4g/pagoJAJZ8HFYewSFq/form" target="_blank" rel="noopener">Apply to join</a>
+        <p class="newsletter-form-msg committee-deadline">Applications close on 13 December, 11:59pm <a href="https://www.timeanddate.com/time/zones/aoe" target="_blank" rel="noopener">AoE</a>.</p>
+      </div>
     </div>
   </section>
 
