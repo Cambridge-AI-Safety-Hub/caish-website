@@ -13,12 +13,12 @@ Anyone in CAISH can suggest a change by opening a pull request or asking an edit
 
 ## Making a change
 
-Every change goes through a pull request, and `main` only accepts reviewed pull requests.
+Every change goes through a pull request, and `main` only accepts a pull request once its Cloudflare preview has built.
 
 1. Make the change on a new branch. The simplest way is on github.com: open the file, click the pencil icon, edit, and choose "Create a new branch and start a pull request".
 2. Fill in the short checklist that appears in the pull request. Cloudflare builds a preview of the change and posts the link on the pull request.
 3. Check the preview on your phone and laptop.
-4. Get a review. Routine changes can be approved by any editor. Larger changes (new pages, layout or navigation changes, anything across many pages) need Justin. Once approved, merge it and caish.org updates within a minute or two.
+4. Merge it once the preview looks right. Routine changes need no review, so an editor can merge their own. Larger changes (new pages, layout or navigation changes, anything across many pages) need a review from Justin first. caish.org updates within a minute or two of the merge.
 
 Claude can help with bigger edits if you want it to, but it is optional:
 
