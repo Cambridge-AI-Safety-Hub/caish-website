@@ -1,4 +1,5 @@
 #!/bin/bash
+echo "Deliberate failure to test the branch rule"; exit 1
 #
 # cache-bust.sh: stamp styles.css and enhancements.js links with a version
 #
