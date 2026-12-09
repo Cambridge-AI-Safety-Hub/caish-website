@@ -68,6 +68,8 @@
       padding: 0 1.1em 0 calc(1.1em + 0.2em); min-height: 44px; display: inline-flex; align-items: center; opacity: 0.8;
     }
     #official-faq[hidden] { display: none; }
+    /* Never under the film's Skip intro key, which sits in the same corner. */
+    #skip:not([hidden]) ~ #official-faq { display: none; }
     #official-faq:hover, #official-faq:focus-visible { opacity: 1; border-color: #ffb347; color: #ffb347; }
     /* The label states the setting ("Sound: off", "Sound: on"), so it cannot be read as the action.
        main.js writes "Sound on"/"Sound off" into the button: that text is set to nothing here and
