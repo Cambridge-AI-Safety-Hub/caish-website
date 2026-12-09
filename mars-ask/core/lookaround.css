@@ -150,3 +150,9 @@ html.lk-rm .lk-key, html.lk-rm .lk-cap, html.lk-rm .lk-tape, html.lk-rm .lk-z { 
   .lk-key, .lk-cap, .lk-zoom { border: 1px solid ButtonText; }
   .lk-z[aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: -3px; }
 }
+
+/* Justin, 9 Dec 2026: the Binoculars and Return to terminal keys sit at the bottom left,
+   immediately right of the Sound key, at rest and when turned away, with the same gap between
+   them as before. This overrides the placement in the open strip (placeRest in lookaround.js). */
+.lk-row { left: calc(max(1.25rem, env(safe-area-inset-left)) + 156px) !important; right: auto !important; top: auto !important; bottom: max(1.25rem, env(safe-area-inset-bottom)) !important; transform: none !important; }
+html.lk-on:not(.lk-away) .lk-row { visibility: visible !important; }

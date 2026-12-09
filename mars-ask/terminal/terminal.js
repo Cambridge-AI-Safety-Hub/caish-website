@@ -502,6 +502,9 @@ export function createTerminal({ root, events, reducedMotion }) {
         if (r.ok) {
           status.textContent = email.value.trim() ? "Noted. If you need a response, we'll get back to you!" : 'Noted. Thank you.';   // no promise of a reply (Justin, 9 Dec 2026)
           status.classList.add('is-sent');
+          // the confirmation is a passing note, not a fixture: it fades after a few seconds
+          setTimeout(() => status.classList.add('is-going'), 6000);
+          setTimeout(() => { status.textContent = ''; status.classList.remove('is-sent', 'is-going'); }, 7200);
           box.disabled = true;
           email.disabled = true;
           noteBox.disabled = true;
@@ -911,10 +914,23 @@ export function createTerminal({ root, events, reducedMotion }) {
     keepAudience(password, data && data.audience);
   }
   // The password check (and every answer's state) names the audience: remember it for this tab.
+  // The "Official FAQ" key, bottom right: the written FAQ for this visitor's audience. Shown once
+  // the audience is known (the password check says which).
+  const FAQ_DOCS = {
+    mentor: 'https://docs.google.com/document/d/1XAnrtMGAmR-d2ns5Tz3uBxzJxGzeltjt1hAxKpVpHTc/',
+    fellow: 'https://docs.google.com/document/d/1IM_V6Ih5UGVC0S2yHkqM26154JyMTiFGvRIOpcW4wjs/',
+  };
+  function showFaqLink() {
+    const a = document.getElementById('official-faq');
+    const url = FAQ_DOCS[audience()];
+    if (!a) return;
+    if (url) { a.href = url; a.hidden = false; } else a.hidden = true;
+  }
   function keepAudience(pw, who) {
     if (who === 'mentor' || who === 'fellow') {
       const was = audience();
       sessionStorage.setItem(AUDIENCE_KEY, JSON.stringify({ pw, audience: who }));
+      showFaqLink();
       // Learnt after the notice had settled (reduced motion, a fast scene): show it for this audience.
       if (audience() !== was && (wState === 'open' || wState === 'folded')) completeWelcome();
     } else console.warn('mars-ask: no audience named, so the notice and examples stay general');

@@ -431,7 +431,9 @@
 .flag .more button { justify-self: start; margin-top: 0.25rem; }
 .flag-status:empty { display: none; }
 .flag-status { font-style: italic; }
-.flag-status.is-sent { color: var(--phos); font-style: normal; }
+.flag-status.is-sent { color: var(--phos-dim); font-style: normal; font-size: var(--fs-small); line-height: var(--lh-small); padding-left: var(--gutter); transition: opacity 1.1s ease; }
+.flag-status.is-sent::before { content: '\2713\00a0\00a0'; color: var(--phos); }
+.flag-status.is-going { opacity: 0; }
 .flag-status.is-error { color: var(--fault); font-style: normal; }
 
 /* ---- the composer: pinned to the screen's foot, the conversation scrolls above it ---- */
@@ -597,7 +599,7 @@ html.no-scene .screen {
 .controls { flex-wrap: wrap; row-gap: 0.5rem; }
 /* Two rows: the counter, then the keys (Keep a copy on the left, Start again and Ask on the right). */
 .controls .meter { flex: 1 1 100%; }
-.controls #keep { margin-right: auto; padding-left: 0; }
+.controls #keep { margin-right: auto; }   /* keeps its own padding, so the label sits centred in its outline */
 .controls #keep[hidden] + #restart { margin-left: auto; }
 /* Start again is hidden until a question has been asked: Ask keeps its place on the right. */
 .controls #restart[hidden] + #ask { margin-left: auto; }

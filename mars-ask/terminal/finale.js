@@ -45,7 +45,7 @@ const WORDS = {
     word: [null, 'Mains low', 'Economy', 'Reserve', 'Reserve'],   // 'Off' when it is
     tag: [null, 'POWER BROADLY NOMINAL', 'ECONOMY MODE', 'RESERVE POWER', 'SWITCHED OFF'],
     note: [null,
-      'Mains supply below nominal. This is nominal.',
+      'Mains supply reduced. Non-essential lighting has been reassigned.',
       'Non-essential lighting has been switched off to save power. The Bureau thanks you for your patience.',
       'Reserve power. One question remains. Please make it a good one.',
       'Reserve exhausted. This terminal will switch itself off when you have finished reading.'],

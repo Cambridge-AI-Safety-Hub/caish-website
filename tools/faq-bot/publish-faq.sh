@@ -14,8 +14,8 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 
 case "${1:-}" in
-  mentor) DOC=1so_108f-2HRcIbY-iEiITR0koxE9zaq3-CzxCqIuEnc ;;
-  fellow) DOC=19ZW3ALcGFjZrfmykU8fB7CMqwUctMRIKayUCD5-f4oY ;;
+  mentor) DOC=1XAnrtMGAmR-d2ns5Tz3uBxzJxGzeltjt1hAxKpVpHTc ;;
+  fellow) DOC=1IM_V6Ih5UGVC0S2yHkqM26154JyMTiFGvRIOpcW4wjs ;;
   background) DOC="" ;;
   *) echo "Usage: publish-faq.sh mentor|fellow|background [--live]" >&2; exit 2 ;;
 esac

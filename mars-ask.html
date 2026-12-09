@@ -59,6 +59,16 @@
       padding: 0 1.1em 0 calc(1.1em + 0.2em); min-height: 44px; cursor: pointer; opacity: 0.8;
     }
     #sound[aria-pressed="true"] { border-color: #ffb347; color: #ffb347; opacity: 1; }
+    /* The written FAQ for this visitor (mentor or fellow), bottom right, same dress as the sound key. */
+    #official-faq {
+      position: fixed; right: max(1.25rem, env(safe-area-inset-right)); bottom: max(1.25rem, env(safe-area-inset-bottom)); z-index: 3;
+      font: 400 10.5px/1 "Michroma", "Eurostile", "Arial Narrow", sans-serif; font-synthesis: none;
+      text-transform: uppercase; letter-spacing: 0.2em; color: #efe2c6; text-decoration: none;
+      background: rgba(23, 16, 11, 0.55); border: 1px solid rgba(239, 226, 198, 0.3); border-radius: 3px;
+      padding: 0 1.1em 0 calc(1.1em + 0.2em); min-height: 44px; display: inline-flex; align-items: center; opacity: 0.8;
+    }
+    #official-faq[hidden] { display: none; }
+    #official-faq:hover, #official-faq:focus-visible { opacity: 1; border-color: #ffb347; color: #ffb347; }
     /* The label states the setting ("Sound: off", "Sound: on"), so it cannot be read as the action.
        main.js writes "Sound on"/"Sound off" into the button: that text is set to nothing here and
        the label drawn after it. Screen readers get aria-label "Sound" with aria-pressed. The padding
@@ -83,6 +93,7 @@
   <main id="terminal" aria-label="Ask about MARS"></main>
   <button type="button" id="skip" hidden>Skip intro</button>
   <button type="button" id="sound" aria-label="Sound" aria-pressed="false" hidden>Sound off</button>
+  <a id="official-faq" target="_blank" rel="noopener" hidden>Official FAQ</a>
   <noscript><p style="color:#ffb347;background:#17100b;padding:2rem;font:15px/24px 'IBM Plex Mono',ui-monospace,Menlo,monospace">This page needs JavaScript to ask questions.</p></noscript>
   <script type="module" src="/mars-ask/main.js"></script>
 </body>

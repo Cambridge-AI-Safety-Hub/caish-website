@@ -548,7 +548,8 @@ function statueFlood(item) {
 // rectangle of wall it kept clean (paler and less dusty than the wall round it), a darker line
 // of grime along where its edges were, and four pin holes (Justin, 9 Dec 2026).
 function missingPoster() {
-  const W = 1.2 * 0.68, H = 1.8 * 0.68, z = 4.24, y = WALL_POSTER_FOOT + 0.25 + H / 2, x = -BLOCK_INNER + 0.012;
+  // the same height on the wall as the sheets beside it (measured against them: 9 cm taller at the top than first drawn)
+  const W = 1.2 * 0.68, H = 1.8 * 0.68 + 0.09, z = 4.24, y = WALL_POSTER_FOOT + 0.25 + H / 2, x = -BLOCK_INNER + 0.012;
   const g = new THREE.Group();
   g.name = 'dressing:missing_poster';
   const flat = (w, h, color, opacity) => new THREE.Mesh(new THREE.PlaneGeometry(w, h),
@@ -561,6 +562,11 @@ function missingPoster() {
     pin.position.set(px * (W / 2 - 0.05), py * (H / 2 - 0.05), 0.004);
     g.add(pin);
   }
+  // its picture light is still on the wall, like the others'
+  const bar = new THREE.Mesh(new THREE.CapsuleGeometry(0.022, W + 0.02, 4, 10), new THREE.MeshStandardMaterial({ color: 0x9a3a22, roughness: 0.45, metalness: 0.1 }));
+  bar.rotation.z = Math.PI / 2;
+  bar.position.set(0, H / 2 + 0.055, 0.05);
+  g.add(bar);
   g.position.set(x, y, z);
   g.rotation.y = Math.PI / 2;   // facing into the forecourt, like the posters
   return g;
