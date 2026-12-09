@@ -196,6 +196,11 @@ function claude(env) {
 }
 
 function claudeParams(audience, faq, background, messages) {
+  // The background file is shared, but passages marked {{mentors-only}}...{{/mentors-only}} never
+  // reach the fellows' assistant: an instruction not to mention them was not reliable.
+  background = audience === "mentor"
+    ? background.replace(/\{\{\/?mentors-only\}\}/g, "")
+    : background.replace(/\s*\{\{mentors-only\}\}[\s\S]*?\{\{\/mentors-only\}\}/g, "");
   const cfg = AUDIENCES[audience];
   return {
     model: cfg.model,
