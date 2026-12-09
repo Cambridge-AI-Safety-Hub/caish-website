@@ -662,3 +662,7 @@ html.no-scene .screen {
   font-family: var(--mono) !important; font-size: var(--fs) !important; line-height: var(--lh) !important;
   letter-spacing: 0 !important; text-transform: none !important; font-weight: var(--mono-weight, 500) !important;
 }
+
+/* The copy of each answer kept for screen readers is not part of a mouse selection, so that
+   selecting and copying an answer from the screen gives it once, not twice. */
+.screen .visually-hidden { user-select: none; -webkit-user-select: none; }
