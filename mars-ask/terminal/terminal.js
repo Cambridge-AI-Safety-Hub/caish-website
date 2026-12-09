@@ -500,7 +500,7 @@ export function createTerminal({ root, events, reducedMotion }) {
       status.textContent = 'Sending...';
       post('/api/faq/flag', { password, state: sealed, turn, email: email.value.trim(), note: noteBox.value.trim() }).then((r) => {
         if (r.ok) {
-          status.textContent = email.value.trim() ? 'Sent. Someone from the MARS team will reply by email.' : 'Sent to the MARS team. Thank you.';
+          status.textContent = email.value.trim() ? "Noted. If you need a response, we'll get back to you!" : 'Noted. Thank you.';   // no promise of a reply (Justin, 9 Dec 2026)
           status.classList.add('is-sent');
           box.disabled = true;
           email.disabled = true;
