@@ -99,7 +99,17 @@ export function createFrame(host, { ratio = 2.39, maxBarFraction = 0.2 } = {}) {
     // Jump-safe driver: shows every super of `table` at its opacity for film time `t`.
     // table entries: { id, text, sub, where, align, mark, start, end, fadeIn = 0.45, fadeOut = 0.45 }
     drive(t, table) {
-      for (const s of table) this.show(s.id, s, superOpacity(t, s));
+      for (const s of table) {
+        this.show(s.id, s, superOpacity(t, s));
+        // A card whose second line arrives after its first (subStart, subFade in film seconds).
+        if (s.subStart != null) {
+          const e = supers.get(s.id);
+          const a = Math.min(1, Math.max(0, (t - s.subStart) / (s.subFade || 1)));
+          const o = a * a * (3 - 2 * a);
+          // each part keeps its own resting opacity from the stylesheet (the rule's is 0.35, the second line's 0.72)
+          if (e) for (const part of e.node.querySelectorAll('.mf-rule, .mf-sub')) part.style.opacity = (o * (part.classList.contains('mf-rule') ? 0.35 : 0.72)).toFixed(3);
+        }
+      }
     },
     clear() { for (const id of supers.keys()) this.hide(id); },
     setVisible(v) { host.hidden = !v; },

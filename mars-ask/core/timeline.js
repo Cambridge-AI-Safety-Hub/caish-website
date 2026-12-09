@@ -38,7 +38,7 @@ export const STORY = [
 ];
 const OWNER = { black: 'space', flyby: 'space', approach: 'space', descent: 'space' };
 
-const HEAD = 3.0;   // extra seconds of black at the head of the standard cut, for the second card
+const HEAD = 5.0;   // extra seconds of black at the head of the standard cut, so the title card can take its time
 // [set-up, story from, story to], laid end to end in film time.
 const EDITS = {
   // The black opens three seconds early (story time below zero is more black), so that the two
@@ -134,10 +134,10 @@ const SECTOR = { id: 'sector', where: 'bottom', align: 'centre', text: 'SECTOR: 
 const OXFORD = { id: 'oxford', where: 'bottom', align: 'centre', text: 'OXFORD, MARS' };
 const SUPERS_BY_CUT = {
   standard: [
-    // Two cards, one after the other: who, then what (Justin, 9 Dec 2026). All later times are
-    // three seconds on from where they were, with the extra black at the head (HEAD).
-    { id: 'title', where: 'centre', mark: 'roundel', text: 'CAMBRIDGE AI SAFETY HUB', start: 0.5, end: 3.6, fadeIn: 1.1, fadeOut: 0.8 },
-    { id: 'title2', where: 'centre', text: 'BUREAU OF MENTORED RESEARCH', start: 3.9, end: 6.9, fadeIn: 0.9, fadeOut: 0.9 },
+    // One card, both lines together, unhurried (Justin, 9 Dec 2026): CAMBRIDGE AI SAFETY HUB comes
+    // up first, BUREAU OF MENTORED RESEARCH joins it under the rule two seconds later (subStart),
+    // they sit together, and go together. All later times are HEAD seconds on from where they were.
+    { ...TITLE, start: 0.6, end: 8.8, fadeIn: 1.3, fadeOut: 1.2, subStart: 2.8, subFade: 1.3 },
     // As the disc first shows a face, before the island can be made out.
     { ...DEST, start: 12.9 + HEAD, end: 16.0 + HEAD, fadeIn: 0.8, fadeOut: 0.8 },
     // As the island becomes unmistakable, through the slow arrival on it and the tip into the dive.

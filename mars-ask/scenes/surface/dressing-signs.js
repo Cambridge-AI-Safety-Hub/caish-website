@@ -81,7 +81,7 @@ export function dressArt(root, map) {
 }
 
 function materialFor(finish, map) {
-  const common = { map, chip: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 };
+  const common = { map, chip: 0, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -10 };   // further off the surface: from 20 m the model's own grey notice showed through as a blob
   if (finish === 'paper') return enamel(0xffffff, { ...common, roughness: 0.86, clearcoat: 0, specularIntensity: 0.25, age: 0.8, fade: 0.6, rust: 0, alphaTest: 0.5 });
   if (finish === 'vinyl') return enamel(0xffffff, { ...common, roughness: 0.55, clearcoat: 0.25, age: 0.7, fade: 0.4, rust: 0, alphaTest: 0.5 });
   return enamel(0xffffff, { ...common, age: 0.5, fade: 0.35, rust: 0.15 });

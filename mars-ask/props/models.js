@@ -26,6 +26,15 @@ import { plastic, lacquer, enamel, chrome, rubber, glass, concrete, phosphor } f
 import { palette } from '../core/palette.js';
 import { shadowed } from '../core/lights.js';
 
+// Thin layers that lie on or just over another surface (lettering and marks on a plate, glass over
+// a dial) are drawn a few depth steps nearer the eye, so that from a distance they do not fight
+// the surface under them and break up into shards (seen on the bus shelter's clock, 9 Dec 2026).
+function lifted(material, factor, units, { noDepthWrite = false } = {}) {
+  material.polygonOffset = true; material.polygonOffsetFactor = factor; material.polygonOffsetUnits = units;
+  if (noDepthWrite) material.depthWrite = false;
+  return material;
+}
+
 const BASE = '/mars-ask/models/';
 const loader = new GLTFLoader();
 const pending = new Map(); // url -> Promise<gltf scene | null>
@@ -42,11 +51,11 @@ function materials() {
     chrome: chrome(),
     rubber: rubber(),
     rubber_cable: rubber(palette.walnut),
-    glass_teal: glass(palette.teal),
+    glass_teal: lifted(glass(palette.teal), -3, -6, { noDepthWrite: true }),
     crt_glass: glass(palette.ink, { opacity: 0.38, film: 0 }),
     interior_dark: enamel(palette.walnut, { age: 0.25, chip: 0, rust: 0 }),
     // the lettering and the dark faces of signs: a little dust, never a chip or a streak
-    bezel_ink: enamel(palette.ink, { age: 0.35, chip: 0, rust: 0, fade: 0.3 }),
+    bezel_ink: lifted(enamel(palette.ink, { age: 0.35, chip: 0, rust: 0, fade: 0.3 }), -1.5, -3),
     jet_nozzle: chrome({ roughness: 0.35, rust: 0.2 }),
     keycap_tangerine: plastic(palette.tangerine, { coat: 0.5, age: 0.5, chip: 0 }),
     keycap_cream: plastic(palette.cream, { coat: 0.5, age: 0.5, chip: 0 }),
