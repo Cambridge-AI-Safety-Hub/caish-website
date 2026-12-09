@@ -44,7 +44,7 @@ const ASKED = P.has('asked') ? Math.max(0, Math.min(60, Math.floor(Number(P.get(
 export const SPEED = Math.max(0.01, Number(P.get('life-speed')) || 1);
 
 // Waits in seconds of the living things' clock.
-const QUIET = { afterAnswer: 5, afterKey: 6, betweenFirsts: 40, afterStage: 25, unlockDelay: [8, 30] };
+const QUIET = { afterAnswer: 4, afterKey: 5, betweenFirsts: 25, afterStage: 25, unlockDelay: [4, 14] };   // a nudge sooner (Justin, 9 Dec 2026): was 5, 6, 40, 25, [8, 30]
 const FALLBACK = [120, 360, 660];   // seconds after the first answer that unlock slots 1, 2, 3
 const RECUR = { courier: [150, 330], devil: [200, 420], drones: [110, 260], shoggoth: [70, 200] };
 // Things that report no end of their own (a dust devil lives its life in atmosphere.js).
