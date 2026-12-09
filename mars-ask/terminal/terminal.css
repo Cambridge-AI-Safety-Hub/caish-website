@@ -1,0 +1,662 @@
+/* The terminal's screen: the CRT of the Bureau's mustard terminal. Owner: TERMINAL.
+   Brief: tools/faq-bot/art-direction.md, "Type" and "The screen itself (DOM)".
+
+   Contract (intro-design.md): .screen keeps its size and position while hidden, because the
+   director fits the 3D screen to its box. #terminal hides with visibility and opacity, never
+   display:none. html.no-scene gets a finished look with no canvas.
+   --screen must equal palette.screen (= palette.ink) in core/palette.js: the 3D screen behind
+   the panel is exactly that colour, so the hand-off from film to page cannot be seen. For the
+   same reason the glass is never darker than ink at its edges: the glow lifts the middle.
+
+   Two faces, two jobs.
+   IBM Plex Mono is everything read on the CRT: questions, answers, notes, fields. One size
+   (15 px on a 24 px line) and one grid of character cells for the whole conversation: hierarchy
+   is made by colour, weight and position, as on a real terminal, never by size.
+   Michroma (the free cut of Microgramma) is the Bureau's voice on the hardware: the masthead,
+   the annunciator, field labels, keycaps. Capitals, tracked, 10 px and up, never synthesised.
+
+   Colour is phosphor intensity. Answers burn in phosphor, emphasis burns hotter (hot phosphor at
+   600), secondary lines are dim phosphor, the visitor's own words are cream (the one non-amber
+   light), tangerine is the hardware: the prompt mark and the primary keycap.
+   Contrast on the ink glass (WCAG): phosphor 10.6, hot phosphor 14.1, cream 14.7,
+   dim phosphor 5.3, fault 7.3, ink on a tangerine keycap 4.6. All AA, most AAA. */
+
+#terminal {
+  --screen: #17100b;      /* the glass (= palette.screen, which is palette.ink) */
+  --phos: #ffb347;        /* phosphor: the answer */
+  --phos-hot: #ffd9a0;    /* hot phosphor: emphasis, headings */
+  --phos-dim: #b87a2a;    /* dim phosphor: secondary lines, rules, labels */
+  --cream: #efe2c6;       /* the visitor's own words, outline keycaps */
+  --tangerine: #d4551f;   /* hardware: the prompt mark, the primary keycap */
+  --tangerine-deep: #a9431a;
+  --rust-shade: #7e3a22;
+  --walnut: #3a2317;
+  --fault: #ff7a59;       /* errors: redder than anything else on the glass */
+  --rule: rgba(184, 122, 42, 0.42);  /* hairlines in dim phosphor */
+
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --display: "Michroma", "Eurostile", "Arial Narrow", sans-serif;
+  --fs: 15px;             /* the one reading size */
+  --lh: 24px;             /* its line: 1.6 */
+  --fs-small: 12px;       /* notes, the counter, the tick box: four fifths of --fs */
+  --lh-small: 20px;
+  --cell-em: 0.6;         /* one character of the reading face, in em (Plex Mono: 600 units of 1000) */
+  --cell: calc(var(--fs) * var(--cell-em));
+  --gutter: calc(var(--cell) * 2); /* the prompt column: "› " and the hanging "– " */
+  --pad-x: 2rem;
+  /* The glass's corners: 3% of the screen's width, the same as the 3D glass (SCREEN_CORNER in
+     props/terminal3d.js, 0.03 m on a screen 1 m wide), so the two corners coincide at every size. */
+  --radius: calc(min(40rem, 100vw - 2 * var(--edge)) * 0.03);
+  --edge: 12px;
+  --glow: 0 0 0.42em rgba(255, 179, 71, 0.24);
+  --glow-cream: 0 0 0.42em rgba(239, 226, 198, 0.16);
+  position: fixed; inset: 0; z-index: 2; pointer-events: none;
+}
+#terminal:not(.is-shown) { visibility: hidden; opacity: 0; }
+#terminal.is-shown { visibility: visible; opacity: 1; transition: opacity 600ms ease; }
+#terminal.appear-now { transition: none; }
+
+/* ---- the screen box ---- */
+.screen {
+  --w: min(40rem, 100vw - 2 * var(--edge));
+  --h: min(82svh, 46rem);
+  position: absolute;
+  pointer-events: auto;
+  width: var(--w);
+  height: var(--h);
+  /* Centre at 58% of the width, but never past either edge. */
+  left: clamp(var(--edge), 58vw - var(--w) / 2, 100vw - var(--w) - var(--edge));
+  top: calc(50svh - var(--h) / 2);
+  display: flex; flex-direction: column;
+  border-radius: var(--radius);
+  /* The glass: ink at the edges, lifted a breath towards amber in the middle where the beam is. */
+  background:
+    radial-gradient(ellipse 85% 70% at 50% 46%, rgba(255, 179, 71, 0.045), rgba(255, 179, 71, 0.018) 55%, rgba(255, 179, 71, 0) 82%),
+    var(--screen);
+  color: var(--phos);
+  text-shadow: var(--glow);
+  font-family: var(--mono);
+  font-size: var(--fs);
+  line-height: var(--lh);
+  font-weight: 400;
+  font-synthesis: none;
+  font-kerning: none;
+  font-variant-ligatures: none;
+  font-variant-numeric: tabular-nums slashed-zero;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow: hidden;
+  isolation: isolate;
+  color-scheme: dark; /* native scroll bars drawn for a dark surface */
+  -webkit-tap-highlight-color: transparent;
+}
+/* Over the text, never taking a click: scan lines and the curved reflection of the sky in the
+   top third of the bulging glass (::before), and a slow refresh band (::after). They fade in with
+   the panel, so at the hand-off the screen seems to come alive as the text appears. */
+.screen::before, .screen::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 3;
+  border-radius: inherit;
+}
+.screen::before {
+  background:
+    radial-gradient(130% 48% at 50% -6%, rgba(239, 226, 198, 0.055) 0, rgba(239, 226, 198, 0.03) 62%, rgba(239, 226, 198, 0) 66%),
+    linear-gradient(100deg, rgba(239, 226, 198, 0) 0 58%, rgba(239, 226, 198, 0.022) 64% 70%, rgba(239, 226, 198, 0) 76%),
+    repeating-linear-gradient(180deg, rgba(9, 5, 3, 0) 0 2px, rgba(9, 5, 3, 0.16) 2px 3px);
+}
+.screen::after {
+  background: linear-gradient(180deg, rgba(255, 196, 120, 0) 0%, rgba(255, 196, 120, 0.028) 50%, rgba(255, 196, 120, 0) 100%);
+  background-size: 100% 9rem; background-repeat: no-repeat;
+  animation: mars-refresh 11s linear infinite;
+}
+@keyframes mars-refresh { from { background-position: 0 -9rem; } to { background-position: 0 calc(var(--h, 46rem) + 9rem); } }
+
+@media (max-width: 700px) {
+  #terminal { --pad-x: 1rem; --radius: calc((100vw - 2 * var(--edge)) * 0.03); }
+  .screen {
+    width: auto; height: auto;
+    left: var(--edge); right: var(--edge);
+    /* Enough sky above the panel for the Oxford skyline to stand in it. */
+    top: 21svh;
+    bottom: calc(var(--edge) + var(--kb, 0px));
+  }
+  /* The on-screen keyboard is open: give the conversation the whole visible height. */
+  #terminal.kb-open .screen { top: calc(var(--vv-top, 0px) + var(--edge)); }
+}
+
+/* ---- the masthead: the terminal's name plate and its annunciator ---- */
+.head {
+  flex: none; position: relative;
+  display: flex; align-items: center; gap: 0.75rem;
+  padding: 1.05rem var(--pad-x) 0.95rem;
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--display);
+  text-transform: uppercase;
+}
+.head .roundel { flex: none; width: 15px; height: 15px; color: var(--tangerine); filter: drop-shadow(0 0 3px rgba(212, 85, 31, 0.35)); }
+.screen h1 {
+  font-family: var(--display); font-weight: 400; font-size: 11.5px; line-height: 1;
+  letter-spacing: 0.24em; color: var(--cream); text-shadow: var(--glow-cream);
+  white-space: nowrap;
+}
+.head .status {
+  margin-left: auto;
+  display: flex; align-items: center; gap: 0.6em;
+  font-size: 10px; line-height: 1; letter-spacing: 0.2em; color: var(--phos-dim);
+  white-space: nowrap; user-select: none;
+  margin-right: -0.2em; /* tracking adds space after the last letter: pull the word to the edge */
+}
+.head .lamp {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--phos); box-shadow: 0 0 6px 1px rgba(255, 179, 71, 0.55);
+}
+.head .status-word::after { content: 'Ready'; }
+/* What the terminal is doing, from the state of the page. Same specificity everywhere (:where),
+   so the order below is the order of precedence: the last one that matches wins. */
+.screen:has(:where(#notice:not([hidden]))) .status-word::after { content: 'Fault'; }
+.screen:has(:where(#notice:not([hidden]))) .lamp { background: var(--fault); box-shadow: 0 0 6px 1px rgba(255, 122, 89, 0.55); }
+.screen:has(:where(.turn > .wait)) .status-word::after { content: 'Reading'; }
+.screen:has(:where(.a-stream)) .status-word::after { content: 'Receiving'; }
+.screen:has(:where(.turn > .wait, .a-stream)) .lamp { animation: mars-blink 0.9s steps(1, end) infinite; }
+.screen:has(:where(.composer.is-locked)) .status-word::after { content: 'Limit reached'; }
+.screen:has(:where(.composer.is-locked)) .lamp { background: var(--tangerine); box-shadow: 0 0 6px 1px rgba(212, 85, 31, 0.5); }
+.screen:has(:where(#gate:not([hidden]))) .status-word::after { content: 'Standby'; }
+.screen:has(:where(#gate:not([hidden]))) .lamp { background: var(--phos-dim); box-shadow: none; }
+@keyframes mars-blink { 0% { opacity: 1; } 50% { opacity: 0.2; } }
+
+/* ---- the scrolling log ---- */
+.screen-scroll {
+  position: relative;
+  flex: 1 1 auto; min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1.5rem var(--pad-x) 1.5rem;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(184, 122, 42, 0.45) transparent;
+  /* Text scrolled past the top fades into the glass instead of being cut mid-line. */
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 1.25rem);
+  mask-image: linear-gradient(180deg, transparent 0, #000 1.25rem);
+}
+
+.screen .small {
+  font-size: var(--fs-small); line-height: var(--lh-small); color: var(--phos-dim);
+  max-width: 60ch; text-wrap: pretty;
+}
+.chat > .small { margin-bottom: 2rem; }
+
+/* The opening notice: one sentence at a time, over the top of the log, so nothing moves when it
+   goes. It sits where the first question will appear. */
+.brief { position: absolute; top: 1.5rem; left: var(--pad-x); right: var(--pad-x); z-index: 1; pointer-events: none; }
+.brief-line {
+  margin: 0; max-width: 34em; color: var(--phos-dim); text-shadow: none;
+  transition: opacity 0.45s ease-in;
+}
+.brief-line.is-leaving { opacity: 0; }
+.screen.is-briefing .status-word::after { content: 'Loading'; }
+.screen.is-briefing .lamp { animation: mars-blink 0.9s steps(1, end) infinite; }
+
+/* ?welcome=b: the notice stays, in the log above the first question (terminal.js, welcome()).
+   It arrives in dim phosphor like the notice in a, settles to reading phosphor, and after the
+   first question folds into one line headed by its NOTICE mark, which opens it again. */
+.welcome { margin: 0 0 calc(var(--lh) * 1.5); max-width: 62ch; }
+.welcome-head { margin: 0 0 0.6rem; line-height: 1; }
+.welcome-mark {
+  display: inline-block; flex: none;
+  font-family: var(--display); font-size: 10px; line-height: 1; letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--screen); background: var(--phos-dim); padding: 0.3em 0.5em 0.26em 0.72em; border-radius: 1px; text-shadow: none;
+}
+.welcome-line { margin: 0; color: var(--phos-dim); text-shadow: none; text-wrap: pretty; transition: color 0.6s ease, text-shadow 0.6s ease; }
+.welcome-line.is-settled { color: var(--phos); text-shadow: var(--glow); }
+.welcome-line + .welcome-line { margin-top: calc(var(--lh) / 4); }
+/* Another voice seizes the line (terminal.js, playLine 'seize'): hot phosphor, a harder glow, a jitter. */
+.welcome-seize { color: var(--phos-hot); text-shadow: 0 0 0.42em rgba(255, 217, 160, 0.55), 0 0 0.12em rgba(255, 217, 160, 0.8); }
+.welcome-line.is-seized .welcome-seize { animation: welcome-seize 0.11s steps(2) infinite; }
+@keyframes welcome-seize { 50% { opacity: 0.86; } }
+.welcome-more { margin-top: calc(var(--lh) / 2); animation: welcome-in 0.6s ease-out both; }
+@keyframes welcome-in { from { opacity: 0; } }
+.welcome-ask { margin: 0; color: var(--phos-dim); text-shadow: none; }
+.welcome-examples { list-style: none; margin: 0.15rem 0 0; padding: 0; }
+/* An example question: the visitor's own colour, because clicking puts it in their box. */
+.screen .welcome .example {
+  font-family: var(--mono); font-size: var(--fs); line-height: var(--lh); font-weight: 500;
+  letter-spacing: 0; text-transform: none; white-space: normal; text-align: left;
+  min-height: 0; padding: 0.15rem 0; border-radius: 2px;
+  color: var(--cream); text-shadow: var(--glow-cream); background: none;
+  display: flex; align-items: baseline;
+}
+.screen .welcome .example::before { content: '\203A'; flex: none; width: var(--gutter); color: var(--tangerine); }
+.screen .welcome .example:hover { text-decoration: underline; text-decoration-color: var(--phos-dim); text-underline-offset: 0.22em; }
+.welcome-look { margin: calc(var(--lh) / 2) 0 0; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--phos-dim); text-shadow: none; }
+/* Folded: one line, NOTICE and a summary, a key that opens it again. */
+.screen .welcome-toggle {
+  display: flex; align-items: center; gap: 0.75rem; width: 100%; min-height: 0; padding: 0.2rem 0;
+  font-family: var(--mono); font-size: var(--fs-small); line-height: var(--lh-small); letter-spacing: 0; text-transform: none;
+  color: var(--phos-dim); background: none; text-align: left; border-radius: 2px;
+}
+.welcome-folded { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.screen .welcome-toggle::after { content: '\25B8'; flex: none; font-size: 14px; transition: transform 120ms ease; }
+.screen .welcome-toggle[aria-expanded="true"]::after { transform: rotate(90deg); }
+.screen .welcome-toggle[aria-expanded="true"] .welcome-folded { visibility: hidden; }
+.screen .welcome-toggle:hover { color: var(--cream); }
+.screen .welcome-toggle:hover .welcome-mark { background: var(--phos); }
+.welcome.is-folded { margin-bottom: var(--lh); }
+.welcome.is-folded .welcome-body { margin-top: 0.6rem; }
+
+/* ---- keycaps ---- */
+.screen button {
+  font-family: var(--display); font-weight: 400; font-size: 10.5px; line-height: 1;
+  letter-spacing: 0.18em; text-transform: uppercase; text-shadow: none;
+  /* Tracking adds space after the last letter: the left padding gets it too, so the label is centred. */
+  padding: 0 1.3em 0 calc(1.3em + 0.18em);
+  min-height: 2.25rem; border-radius: 5px; border: 0;
+  cursor: pointer; white-space: nowrap;
+  transition: transform 60ms ease-out, box-shadow 60ms ease-out, background-color 120ms ease;
+}
+/* Primary: a tangerine key with an ink legend, a lit top edge and a body you can see below it.
+   Pressed, it goes down by its own depth. While the answer is on its way it stays latched down. */
+.screen button.primary {
+  color: var(--screen);
+  background: linear-gradient(180deg, #e2672f 0%, var(--tangerine) 55%, #c64c1b 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 214, 180, 0.45),
+    inset 0 -1px 0 rgba(58, 35, 23, 0.35),
+    0 3px 0 var(--rust-shade),
+    0 4px 10px rgba(0, 0, 0, 0.45);
+}
+.screen button.primary:hover:not(:disabled) { background: linear-gradient(180deg, #ea7339 0%, #dc5c24 55%, #cb511e 100%); }
+.screen button.primary:active:not(:disabled),
+.screen button.primary:disabled {
+  transform: translateY(3px);
+  box-shadow: inset 0 1px 0 rgba(255, 214, 180, 0.2), inset 0 2px 6px rgba(58, 35, 23, 0.5), 0 0 0 var(--rust-shade), 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+.screen button.primary:disabled { background: linear-gradient(180deg, #b9491c, var(--tangerine-deep)); color: rgba(23, 16, 11, 0.78); cursor: default; }
+
+/* Secondary: a cream outline key. */
+.screen button.secondary {
+  color: var(--cream); background: rgba(239, 226, 198, 0.03);
+  box-shadow: inset 0 0 0 1px rgba(239, 226, 198, 0.7), 0 2px 0 rgba(239, 226, 198, 0.18);
+}
+.screen button.secondary:hover:not(:disabled) { background: rgba(239, 226, 198, 0.09); }
+.screen button.secondary:active:not(:disabled) { transform: translateY(2px); box-shadow: inset 0 0 0 1px rgba(239, 226, 198, 0.7); }
+.screen button.secondary:disabled { opacity: 0.5; cursor: default; }
+
+/* Quiet: a label printed on the panel, not a key. Becomes a key when it is the way forward. */
+.screen button.quiet {
+  color: var(--phos-dim); background: transparent;
+  padding-left: 0.7em; padding-right: 0.7em;
+}
+.screen button.quiet:hover:not(:disabled) { color: var(--cream); }
+
+.screen :focus-visible { outline: 2px solid var(--phos); outline-offset: 3px; }
+.screen button:focus-visible { outline-offset: 4px; }
+
+/* ---- fields ---- */
+.screen input[type=password], .screen input[type=email], .screen textarea {
+  width: 100%;
+  font-family: var(--mono); font-size: var(--fs); line-height: var(--lh); font-weight: 400;
+  color: var(--phos); text-shadow: var(--glow);
+  background: rgba(255, 179, 71, 0.035);
+  border: 0; border-radius: 4px;
+  box-shadow: inset 0 0 0 1px var(--rule);
+  padding: 0.5rem 0.75rem;
+  caret-color: var(--phos);
+}
+.screen input[type=password] { letter-spacing: 0.12em; }
+.screen input:focus-visible, .screen textarea:focus-visible { outline: none; box-shadow: inset 0 0 0 1px var(--phos), 0 0 0 3px rgba(255, 179, 71, 0.14); }
+.screen ::placeholder { color: var(--phos-dim); opacity: 1; font-style: italic; text-shadow: none; }
+.screen textarea { resize: none; }
+.screen ::selection { background: rgba(255, 179, 71, 0.85); color: var(--screen); text-shadow: none; }
+
+/* A label printed on the panel above a field. */
+.label {
+  display: block; font-family: var(--display); font-size: 10px; line-height: 1;
+  letter-spacing: 0.2em; text-transform: uppercase; color: var(--phos-dim); text-shadow: none;
+  margin-bottom: 0.75rem;
+}
+
+.notice {
+  position: relative;
+  font-size: var(--fs-small); line-height: var(--lh-small); color: var(--fault);
+  text-shadow: 0 0 0.42em rgba(255, 122, 89, 0.22);
+  padding-left: var(--gutter); margin: 1rem 0 0;
+}
+/* A fault lamp hangs in the gutter, where the prompt mark would be. */
+.notice::before {
+  content: ''; position: absolute; left: 0; top: calc((var(--lh-small) - 7px) / 2);
+  width: 7px; height: 7px; background: var(--fault); box-shadow: 0 0 6px rgba(255, 122, 89, 0.6);
+}
+
+/* ---- the gate ---- */
+.gate .small { margin-bottom: 2rem; }
+.gate-row { display: flex; gap: 0.75rem; align-items: stretch; max-width: 27rem; }
+.gate-row input { flex: 1 1 auto; min-width: 0; }
+.gate-row button { flex: none; }
+
+/* ---- the conversation: one grid of character cells ---- */
+.turn { margin-bottom: calc(var(--lh) * 2); }
+.turn:last-child { margin-bottom: 0.5rem; min-height: calc(var(--log-h, 0px) - 3rem); }
+.gutter {
+  flex: none; width: var(--gutter);
+  color: var(--tangerine); text-shadow: 0 0 0.42em rgba(212, 85, 31, 0.35);
+  user-select: none;
+}
+.q { display: flex; align-items: baseline; }
+.q-text {
+  color: var(--cream); font-weight: 500; text-shadow: var(--glow-cream);
+  white-space: pre-wrap; overflow-wrap: break-word; min-width: 0; max-width: 62ch;
+  text-wrap: pretty;
+}
+.turn > .wait, .turn > .a, .turn > .flag { margin-left: var(--gutter); }
+
+.wait {
+  margin-top: calc(var(--lh) / 2);
+  font-style: italic; color: var(--phos-dim);
+  display: flex; align-items: baseline; gap: 1ch;
+}
+/* The block cursor, one character cell wide, blinking like a terminal's. */
+.wait .block {
+  align-self: center;
+  width: var(--cell); height: 1.15em; background: var(--phos);
+  box-shadow: 0 0 8px rgba(255, 179, 71, 0.45);
+  animation: mars-blink 1.06s steps(1, end) infinite;
+}
+
+/* ---- the answer ----
+   The settling copy (diffuse.js, .a-stream) and the formatted copy (format.js) are given the
+   same face, size, line, measure and block gaps, so the swap from one to the other does not move
+   the text. A gap is a whole line where the text left a blank line (and above a heading), a
+   third of one between list items, and nothing where a list follows its lead-in line. */
+.a { margin-top: calc(var(--lh) / 2); }
+.a-text {
+  max-width: 62ch;
+  color: var(--phos);
+  white-space: pre-wrap; overflow-wrap: break-word;
+  cursor: default;
+}
+.a-text.is-typing, .a-stream { cursor: pointer; }
+.a-text > .gap { margin-top: var(--lh); }
+.a-text p, .a-text li, .a-text .d-line.is-closed { text-wrap: pretty; }
+.a-text ul, .a-text ol { list-style: none; padding: 0; }
+.a-text ol { counter-reset: n; }
+.a-text li { position: relative; }
+.a-text li + li { margin-top: calc(var(--lh) / 3); }
+/* Lists hang their markers in the gutter: the text of an item lines up with the paragraphs,
+   the dash sits in the prompt's column. Numbers are set flush right against the text. */
+.a-text ul > li::before, .a-text ol > li::before, .d-mark {
+  position: absolute; right: 100%; top: 0;
+  padding-right: var(--cell);
+  color: var(--phos-dim); font-weight: 400; white-space: nowrap;
+}
+.a-text ul > li::before { content: '\2013'; }
+.a-text ol > li { counter-increment: n; }
+.a-text ol > li::before { content: counter(n) '.'; }
+.a-text strong, .a-text .a-head, .d-line.is-head { font-weight: 600; color: var(--phos-hot); text-shadow: 0 0 0.42em rgba(255, 217, 160, 0.26); }
+.a-text em { font-style: italic; }
+.a-text a {
+  color: var(--phos-hot); text-decoration: underline; text-decoration-thickness: 1px;
+  text-decoration-color: var(--phos-dim); text-underline-offset: 0.22em; overflow-wrap: anywhere;
+}
+.a-text a:hover { text-decoration-color: var(--phos-hot); }
+
+/* The settling copy, line by line (diffuse.js). */
+.diffuse .d-line { position: relative; }
+.diffuse .d-line.gap { margin-top: var(--lh); }
+.diffuse .d-line.gap-item { margin-top: calc(var(--lh) / 3); }
+.diffuse > .d-line:first-child { margin-top: 0; }
+.diffuse-live span { transition: opacity 90ms linear; }
+.diffuse-ahead { opacity: 0.22; display: inline-block; max-width: 100%; overflow: hidden; white-space: nowrap; vertical-align: bottom; }
+
+/* ---- "This didn't answer my question" ---- */
+.flag { margin-top: var(--lh); font-size: var(--fs-small); line-height: var(--lh-small); color: var(--phos-dim); }
+.flag-row { display: flex; align-items: center; gap: 0.75rem; }
+/* The tick box: a square phosphor outline that fills when ticked. */
+.flag-row input {
+  appearance: none; -webkit-appearance: none;
+  flex: none; width: 14px; height: 14px; margin: 0;
+  border: 1.5px solid var(--phos-dim); border-radius: 2px;
+  background: transparent; cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
+}
+.flag-row input:hover:not(:disabled) { border-color: var(--phos); }
+.flag-row input:checked {
+  border-color: var(--phos); background: var(--phos);
+  box-shadow: inset 0 0 0 2px var(--screen), 0 0 8px rgba(255, 179, 71, 0.4);
+}
+.flag-row label { cursor: pointer; padding: 0.4rem 0; font-size: 14px; line-height: 22px; color: var(--phos); }
+/* Sent: the form folds down to its one confirming line. */
+.flag.is-sent .more { margin-top: 0; }
+.flag-row input:disabled, .flag-row input:disabled + label { cursor: default; opacity: 0.7; }
+.flag .more { margin-top: 0.85rem; display: grid; gap: 0.6rem; max-width: 32rem; }
+.flag .more input, .flag .more textarea { font-size: var(--fs-small); line-height: var(--lh-small); }
+.flag .more textarea { min-height: calc(var(--lh-small) * 3 + 1rem); }
+.flag .more button { justify-self: start; margin-top: 0.25rem; }
+.flag-status:empty { display: none; }
+.flag-status { font-style: italic; }
+.flag-status.is-sent { color: var(--phos); font-style: normal; }
+.flag-status.is-error { color: var(--fault); font-style: normal; }
+
+/* ---- the composer: pinned to the screen's foot, the conversation scrolls above it ---- */
+.composer {
+  flex: none; position: relative;
+  border-top: 1px solid var(--rule);
+  padding: 0.85rem var(--pad-x) 1.05rem;
+}
+.composer .notice { margin: 0 0 0.75rem; }
+.prompt { display: flex; align-items: baseline; }
+.composer textarea {
+  flex: 1 1 auto; min-width: 0;
+  box-shadow: none; background: transparent; border-radius: 0; padding: 0;
+  min-height: var(--lh); max-height: calc(var(--lh) * 6); overflow-y: auto;
+  color: var(--cream); font-weight: 500; text-shadow: var(--glow-cream);
+  caret-color: var(--phos);
+}
+.composer textarea:focus-visible { outline: none; box-shadow: none; }
+.composer textarea:disabled { opacity: 0.55; }
+.controls { display: flex; align-items: center; gap: 0.75rem; margin-top: 0.9rem; }
+.meter { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 0.75rem; }
+.controls .left { font-size: max(13px, var(--fs-small)); line-height: var(--lh-small); color: var(--phos-dim); text-wrap: balance; }
+.controls button { flex: none; }
+
+/* Six pips, one per question: lit while it is still yours to ask. */
+.pips { flex: none; display: flex; gap: 3px; }
+.composer:not([data-left]) .pips { display: none; }
+.pips i { width: 6px; height: 10px; border-radius: 1px; box-shadow: inset 0 0 0 1px var(--phos-dim); }
+.composer[data-left="1"] .pips i:nth-child(-n+1),
+.composer[data-left="2"] .pips i:nth-child(-n+2),
+.composer[data-left="3"] .pips i:nth-child(-n+3),
+.composer[data-left="4"] .pips i:nth-child(-n+4),
+.composer[data-left="5"] .pips i:nth-child(-n+5),
+.composer[data-left="6"] .pips i:nth-child(-n+6) { background: var(--phos); box-shadow: 0 0 5px rgba(255, 179, 71, 0.45); }
+
+/* Out of questions: Start again becomes the way forward, a cream key. */
+.composer.is-locked .controls .left { color: var(--cream); }
+.composer.is-locked button.quiet {
+  color: var(--cream); padding-left: calc(1.3em + 0.18em); padding-right: 1.3em;
+  box-shadow: inset 0 0 0 1px rgba(239, 226, 198, 0.7), 0 2px 0 rgba(239, 226, 198, 0.18);
+}
+.composer.is-locked .prompt .gutter { color: var(--phos-dim); }
+
+/* Touch screens: 44 px targets, and 16 px inputs so iOS does not zoom. */
+@media (pointer: coarse) {
+  .screen button { min-height: 44px; }
+  .screen input[type=password], .screen input[type=email], .screen textarea,
+  .flag .more input, .flag .more textarea { font-size: 16px; }
+  .flag-row input { width: 18px; height: 18px; }
+  .flag-row label { padding: 0.75rem 0; }
+}
+@media (max-width: 700px) {
+  .head { padding-top: 0.85rem; padding-bottom: 0.8rem; gap: 0.6rem; }
+  /* A narrow name plate: the same capitals, tracked a little tighter, so the plate and the
+     longest annunciator word share one line at 375 px. */
+  .screen h1 { font-size: 10.5px; letter-spacing: 0.18em; }
+  .head .status { letter-spacing: 0.12em; margin-right: -0.12em; gap: 0.5em; }
+  .screen:has(:where(.composer.is-locked)) .status-word::after { content: 'Limit'; }
+  .meter { gap: 0.5rem; }
+  .pips { gap: 2px; }
+  .pips i { width: 4px; }
+  .screen-scroll { padding-top: 1.25rem; }
+  .controls { flex-wrap: wrap; row-gap: 0.5rem; }
+  .meter { flex-basis: 100%; order: 3; }
+  .controls .quiet { margin-right: auto; padding-left: 0; }
+  #terminal.kb-open .head { display: none; }
+  #terminal.kb-open .screen-scroll { padding-top: 1rem; }
+  #terminal.kb-open .composer { padding-bottom: 0.6rem; }
+  /* Keyboard open: the counter waits until it closes, the conversation gets the room. */
+  #terminal.kb-open .meter { display: none; }
+}
+@media (max-width: 700px) and (max-height: 480px) {
+  .head { display: none; }
+  .meter { display: none; }
+  .controls { margin-top: 0.5rem; }
+  .screen-scroll { padding-top: 1rem; }
+}
+
+.screen .visually-hidden {
+  position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; padding: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wait .block, .head .lamp { animation: none !important; }
+  .screen::after { animation: none; background: none; }
+  #terminal.is-shown { transition: none; }
+  .screen button { transition: none; }
+}
+/* No glow, no glass effects when the visitor asks for less transparency or forces colours. */
+@media (prefers-reduced-transparency: reduce) {
+  .screen, .screen * { text-shadow: none !important; }
+  .screen::before, .screen::after { display: none; }
+}
+@media (forced-colors: active) {
+  .screen, .screen * { text-shadow: none !important; }
+  .screen::before, .screen::after { display: none; }
+  .screen-scroll { -webkit-mask-image: none; mask-image: none; }
+  .flag-row input { appearance: auto; -webkit-appearance: auto; }
+  .screen button { border: 1px solid ButtonText; }
+  .pips, .head .lamp, .notice::before { forced-color-adjust: none; }
+}
+
+/* ---- no WebGL, or the scene stopped: a flat Bureau poster of the same dusk, the glass set in
+   the terminal's mustard shell ---- */
+html.no-scene body {
+  background-color: #7e3a22;
+  background-image:
+    /* Oxford in concrete, in silhouette */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 120' preserveAspectRatio='xMidYMax meet'%3E%3Cg fill='%235e5348'%3E%3Cpath d='M40 120V58l6-30 6 30v62zM70 120V40l5-34 5 34v80zM96 120V70h10V54l4-26 4 26v16h10v50z'/%3E%3Cpath d='M150 120V74h8V62h104v12h8v46z'/%3E%3Cpath d='M166 62c0-30 21-46 44-46s44 16 44 46z'/%3E%3Crect x='206' y='2' width='8' height='16'/%3E%3Cpath d='M300 120V36l7-34 7 34v84zM330 120V64h26v56zM372 120V48l5-26 5 26v72zM400 120V80h70v40z'/%3E%3Crect x='433' y='8' width='3' height='72'/%3E%3C/g%3E%3Cg fill='%23ffb347'%3E%3Ccircle cx='172' cy='92' r='2.6'/%3E%3Ccircle cx='190' cy='92' r='2.6'/%3E%3Ccircle cx='208' cy='92' r='2.6'/%3E%3Ccircle cx='226' cy='92' r='2.6'/%3E%3Ccircle cx='244' cy='92' r='2.6'/%3E%3Ccircle cx='434.5' cy='8' r='2.2'/%3E%3C/g%3E%3C/svg%3E"),
+    /* the sun, low on the horizon left of the terminal */
+    radial-gradient(circle at 30% 57.5%, #efe2c6 0 2.4vmin, rgba(239, 226, 198, 0) 2.5vmin),
+    radial-gradient(circle at 30% 57.5%, rgba(255, 217, 160, 0.38) 0, rgba(255, 217, 160, 0) 16vmin),
+    /* ground: two flat bands of rust, a hard horizon, a teal dusk above */
+    linear-gradient(180deg, #173836 0%, #2e6e6a 30%, #9a8a63 48%, #d9a066 60.5%,
+      #b4532f 61%, #b4532f 74%, #7e3a22 74.2%, #6a3019 100%);
+  background-repeat: no-repeat;
+  background-size: min(62vw, 46rem) auto, auto, auto, auto;
+  background-position: 2vw calc(61vh - min(62vw, 46rem) * 0.2 + 3px), 0 0, 0 0, 0 0;
+}
+@media (max-width: 700px) {
+  html.no-scene body { background-size: 92vw auto, auto, auto, auto; background-position: 50% calc(21svh - 92vw * 0.2 - 6px), 0 0, 0 0, 0 0; }
+}
+html.no-scene .screen {
+  /* The mustard moulded shell around the glass: a lit inner lip, the body, a shadowed outer edge. */
+  box-shadow:
+    0 0 0 2px #f3cf7a,
+    0 0 0 13px #e0ae45,
+    0 0 0 15px #b8862f,
+    0 30px 50px -14px rgba(23, 16, 11, 0.6);
+}
+@media (max-width: 700px) {
+  html.no-scene .screen { box-shadow: 0 0 0 2px #f3cf7a, 0 0 0 8px #e0ae45, 0 0 0 9px #b8862f, 0 18px 32px -12px rgba(23, 16, 11, 0.6); }
+}
+
+/* The self-test lines shown while the tube warms up. They lie over the top of the log and fade,
+   so nothing beneath them moves. */
+.boot {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 2;
+  padding: 1.5rem var(--pad-x) 1.25rem;
+  background: linear-gradient(var(--screen) 78%, transparent);
+  font-size: var(--fs-small); line-height: var(--lh-small); letter-spacing: 0.04em;
+  color: var(--phos-dim); text-shadow: none; white-space: nowrap; overflow: hidden;
+  transition: opacity 0.35s ease-out;
+}
+.boot.is-leaving { opacity: 0; }
+
+/* The terminal's property line, at the foot of the glass. */
+.tag {
+  flex: none; padding: 0 var(--pad-x) 0.7rem;
+  font-family: var(--display); font-size: 10px; line-height: 1; letter-spacing: 0.2em;
+  text-transform: uppercase; color: var(--phos-dim); opacity: 0.6; text-shadow: none;
+  white-space: nowrap; overflow: hidden; text-overflow: clip;
+}
+.tag span { margin: 0 0.35em; }
+@media (max-height: 640px), (max-width: 420px) { .tag { display: none; } }
+
+/* ---- keeping a copy ---- */
+.keep { padding: 0.25rem 0 0.9rem; border-bottom: 1px solid var(--rule); margin-bottom: 0.9rem; }
+.keep .label { margin-bottom: 0.6rem; }
+.keep-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.keep-status { min-height: var(--lh-small); margin-top: 0.5rem; font-size: var(--fs-small); line-height: var(--lh-small); color: var(--phos-dim); }
+.controls { flex-wrap: wrap; row-gap: 0.5rem; }
+/* Two rows: the counter, then the keys (Keep a copy on the left, Start again and Ask on the right). */
+.controls .meter { flex: 1 1 100%; }
+.controls #keep { margin-right: auto; padding-left: 0; }
+.controls #keep[hidden] + #restart { margin-left: auto; }
+/* Start again is hidden until a question has been asked: Ask keeps its place on the right. */
+.controls #restart[hidden] + #ask { margin-left: auto; }
+.keep { margin-top: 0.9rem; }
+
+/* ---- the type sets (terminal/type.js) ---- */
+#terminal { --label-track: 0.2em; --label-scale: 1; --mono-weight: 400; --bold-weight: 600; }
+#terminal[data-type]:not([data-type="a"]) .screen { font-weight: var(--mono-weight); }
+#terminal[data-type]:not([data-type="a"]) .screen :is(b, strong) { font-weight: var(--bold-weight); }
+#terminal[data-type]:not([data-type="a"]) :is(.label, .tag, .head h1, .head .status, .screen button) { letter-spacing: var(--label-track); }
+#terminal[data-type]:not([data-type="a"]) :is(.label, .tag, .head .status) { font-size: calc(10px * var(--label-scale)); }
+#terminal[data-type]:not([data-type="a"]) .head h1 { font-size: calc(11.5px * var(--label-scale)); }
+#terminal[data-type]:not([data-type="a"]) .screen button { font-size: calc(10.5px * var(--label-scale)); }
+/* The property line clips what overflows it, and a line of 1 clips the tops of faces with tall
+   capitals (Special Elite): give it room, taken back from its padding so it does not move. */
+#terminal[data-type]:not([data-type="a"]) .tag { line-height: 1.4; margin-top: -0.2em; padding-bottom: calc(0.7rem - 0.2em); }
+/* How bold burns. Faces with one weight (the rasters d, g, h) strike it twice, one dot apart,
+   as DEC terminals drew bold, and burn it hotter; the others keep the standard glow. */
+#terminal[data-type]:not([data-type="a"]) .a-text strong { text-shadow: var(--bold-shadow, 0 0 0.42em rgba(255, 217, 160, 0.26)); }
+/* Faces with no italic (Martian Mono and the rasters) would show *emphasis* upright and unmarked:
+   it burns hot instead, without the bold's second strike. */
+#terminal:is([data-type="b"], [data-type="d"], [data-type="g"], [data-type="h"]) .a-text em { font-style: normal; color: var(--phos-hot); }
+/* Proportional and typewriter faces carry their own rhythm: no glow on the dot matrix (it fills the dots). */
+#terminal[data-type="e"] .screen { text-shadow: none; }
+#terminal[data-type="f"] .screen { font-variant-ligatures: common-ligatures; font-optical-sizing: auto; }
+/* A proportional face has no cell: its dash is narrower than --cell, so set it from the left of the
+   gutter, where the prompt mark stands, instead of hanging it from the text. */
+#terminal[data-type="f"] .a-text ul > li::before { right: auto; left: calc(-1 * var(--gutter)); padding-right: 0; }
+
+/* ---- the resting composition at the desk: ?desk=b|c (core/fit.js DESK, DESK_MEDIA) ----
+   The director sets html[data-desk]; without it (desk a, today's) nothing here applies. The 3D
+   camera is fitted to whatever box the panel gets here, so only the box changes: the type, the
+   glass and everything in it are as above. The media queries must match DESK_MEDIA in fit.js:
+   on smaller or upright windows the desk falls back to a. --radius stays 3% of the panel's width. */
+@media (min-width: 1000px) and (min-aspect-ratio: 5/4) and (min-height: 600px) {
+  /* b "Off-centre": a narrower panel (about 54 characters a line) centred at 70% of the width. */
+  html[data-desk="b"] #terminal { --desk-w: min(36rem, 46vw); --radius: calc(var(--desk-w) * 0.03); }
+  html[data-desk="b"] .screen {
+    --w: var(--desk-w); --h: min(72svh, 42rem);
+    left: clamp(var(--edge), 70vw - var(--w) / 2, 100vw - var(--w) - var(--edge));
+    top: calc(53svh - var(--h) / 2);   /* a little low, so the cabinet's top clears the frame */
+  }
+}
+@media (min-width: 1000px) and (min-aspect-ratio: 5/4) and (min-height: 700px) {
+  /* c "Step back": a smaller panel (about 46 characters a line at 15 px), centred and high, so
+     the camera stands further back and lower and the terminal's shoulders and shelf show. */
+  html[data-desk="c"] #terminal { --desk-w: 31rem; --radius: calc(var(--desk-w) * 0.03); }
+  html[data-desk="c"] .screen { --w: var(--desk-w); --h: 64svh; left: calc(50vw - var(--w) / 2); top: 13svh; }
+  /* the property line, tracked a little tighter so it fits the narrower glass */
+  html[data-desk="c"] .tag { letter-spacing: 0.13em; }
+}
+@media (min-width: 1400px) and (min-aspect-ratio: 5/4) and (min-height: 700px) {
+  /* Wide windows: 16 px type, the panel widened to keep the same 46 characters a line. */
+  html[data-desk="c"] #terminal { --fs: 16px; --lh: 26px; --fs-small: 13px; --lh-small: 21px; --desk-w: 33rem; }
+}
+
+/* The example questions read as the visitor's own text in every type set: same face and size as
+   a typed question. (The type sets restyle buttons as labels, which made these tiny in set d.) */
+.screen .welcome button.example {
+  font-family: var(--mono) !important; font-size: var(--fs) !important; line-height: var(--lh) !important;
+  letter-spacing: 0 !important; text-transform: none !important; font-weight: var(--mono-weight, 500) !important;
+}

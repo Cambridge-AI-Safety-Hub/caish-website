@@ -7,6 +7,7 @@
 .dev.vars
 node_modules
 tools
+worker
 docs
 README.md
 CLAUDE.md
@@ -16,3 +17,5 @@ wrangler.jsonc
 cache-bust.sh
 *.sh
 scheduled
+package.json
+package-lock.json

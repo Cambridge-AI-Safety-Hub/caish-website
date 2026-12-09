@@ -112,9 +112,31 @@ The CAISH systems and access doc lists every account CAISH holds. Whenever an ac
 
 - Cloudflare: the site is a Worker called `caish-website` on the CAISH Cloudflare account (login ops@caish.org, in the Core vault in 1Password). Cloudflare also holds the caish.org domain and DNS.
 - Deploys: Cloudflare watches this repository. A merge to `main` builds and publishes the site. Every other branch gets a preview link. The build runs `bash cache-bust.sh`, then `npx wrangler deploy` on `main` and `npx wrangler preview` on other branches. The preview command needs the `previews` block in `wrangler.jsonc`, so leave it in place even though it is empty.
-- Secrets: none. The site has no server code, so there are no API keys to look after.
+- Secrets: only those of the MARS FAQ assistant, listed in the next section. They are stored in Cloudflare (Worker settings, Variables and Secrets), never in this repository.
 
 Which person owns which account is recorded in the CAISH systems and access doc.
+
+## MARS FAQ assistant
+
+`/mars-ask` is an unlisted page where MARS mentors and fellows ask questions and an AI model (Claude) answers from the MARS FAQ. It is the one part of the site with server code.
+
+- Who can use it: people with a password. Mentors and fellows have separate passwords. The password decides which FAQ the assistant reads and which model answers (Sonnet for mentors, Haiku for fellows). A link of the form `caish.org/mars-ask#p=PASSWORD` signs the visitor in without typing.
+- What it answers from: a copy of the mentor or fellow FAQ Google Doc, held in Cloudflare (a KV store called `FAQ`). It has no tools and cannot search the web. An edit to the Google Doc reaches the assistant only when someone runs `bash tools/faq-bot/publish-faq.sh mentor --live` (or `fellow`).
+- Limits: six questions per conversation, ten requests a minute per visitor, and a monthly spend limit set on the API key in the Claude Console.
+- What is saved: every question and answer goes to the Airtable base "MARS FAQ assistant" (table `Questions`). When a visitor ticks "This didn't answer my question", a second row is added with `kind` = flag and their email if they gave one. Someone should answer those.
+- The code: `worker/index.js` (server), `mars-ask.html` and `mars-ask/` (page), `tools/faq-bot/` (local testing and the publish script). `package.json` exists only for the server code's one dependency, the Anthropic SDK.
+- Testing on your computer: `npm install` once, then `bash tools/faq-bot/dev.sh` and open http://localhost:8787/mars-ask. This uses a fake model, so it costs nothing. Test passwords are in `.dev.vars`.
+
+Settings held in Cloudflare:
+
+| Name | What it is |
+|---|---|
+| `ANTHROPIC_API_KEY` | Key for the Claude API. Created in the Claude Console (organisation CAISH). Check its expiry date. |
+| `FAQ_PASSWORDS_MENTOR`, `FAQ_PASSWORDS_FELLOW` | Comma-separated passwords. Change them for each MARS round. |
+| `FAQ_STATE_SECRET` | A long random string that signs conversations so they cannot be tampered with. Changing it ends conversations in progress. |
+| `AIRTABLE_TOKEN` | Airtable token that can only add rows to the "MARS FAQ assistant" base. |
+
+If the assistant stops answering, look at the Worker's logs in Cloudflare. Every failure writes a line starting `faq:` that says what went wrong (key rejected, no credit, Airtable down, FAQ text missing).
 
 ## Known issues
 

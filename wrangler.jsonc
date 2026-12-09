@@ -1,12 +1,30 @@
 // Cloudflare settings for caish.org. See README.md, "Hosting".
-// The site is static files only: Cloudflare publishes the repository folder as it is.
+// The site is static files, plus one small piece of server code (worker/index.js) that
+// answers /api/* for the MARS FAQ assistant. Every other address is a plain file.
 {
   "name": "caish-website",
   "compatibility_date": "2026-04-01",
+  "main": "worker/index.js",
   "assets": {
     "directory": ".",
+    "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
-    "not_found_handling": "404-page"
+    "not_found_handling": "404-page",
+    // Only /api/* reaches the server code. Everything else is served straight from the files.
+    "run_worker_first": ["/api/*"]
+  },
+  // The FAQ text the assistant answers from (keys "mentor" and "fellow").
+  // It lives here, not in the repository, because the repository is public.
+  "kv_namespaces": [
+    { "binding": "FAQ", "id": "fee7bafdbaf84f1cb037fd2d02eb5abc" }
+  ],
+  // At most 10 requests a minute per visitor.
+  "ratelimits": [
+    { "name": "FAQ_RATE", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } }
+  ],
+  "vars": {
+    "AIRTABLE_BASE_ID": "app0QuNCUTezUg8B3",
+    "AIRTABLE_TABLE": "Questions"
   },
   // Branch builds run `npx wrangler preview`, which stops unless this block exists.
   // It stays empty: the settings above apply to previews too.

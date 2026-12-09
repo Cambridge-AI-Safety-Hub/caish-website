@@ -1,0 +1,15 @@
+{
+  "name": "caish-website",
+  "private": true,
+  "description": "caish.org. The pages are plain files. The only code with dependencies is worker/index.js (the MARS FAQ assistant).",
+  "type": "module",
+  "scripts": {
+    "dev": "bash tools/faq-bot/dev.sh"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.18.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.171.1"
+  }
+}

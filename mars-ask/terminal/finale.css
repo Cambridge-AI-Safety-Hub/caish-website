@@ -1,0 +1,101 @@
+/* The ending (terminal/finale.js): the tube dimming, the Bureau's notices, the annunciator's
+   admissions, the switch-off and the plate left on the glass. Owner: FINALE. */
+
+/* The dimmer: an ink veil over the glass, so the phosphor fades into the same dark glass as the
+   3D screen behind the panel. finale.js sets its opacity every frame while the mains sag. */
+.finale-veil {
+  position: absolute; inset: 0; z-index: 4; pointer-events: none;
+  border-radius: inherit; background: var(--screen); opacity: 0;
+}
+
+/* The annunciator admits what is happening, while the terminal is idle. It never hides
+   Reading, Receiving or a fault. */
+.screen:not(:has(:where(.turn > .wait, .a-stream, #notice:not([hidden])))) .status-word[data-finale]::after { content: attr(data-finale); }
+#terminal[data-finale="a"][data-finale-stage="3"] .head .lamp,
+#terminal[data-finale="a"][data-finale-stage="4"] .head .lamp { background: var(--phos-dim); box-shadow: 0 0 4px rgba(184, 122, 42, 0.45); }
+/* Evacuation: the lamp goes tangerine and beats with the siren's two tones. */
+#terminal[data-finale="b"] .head .lamp[data-finale-tone] { background: var(--tangerine); box-shadow: 0 0 7px 1px rgba(212, 85, 31, 0.6); transition: opacity 120ms linear; }
+#terminal[data-finale="b"] .head .lamp[data-finale-tone="1"] { opacity: 0.25; }
+
+/* The property line says it too (on screens tall enough to show it). The type sets restore the
+   line's own markup now and then, so the words live in an attribute. The cabinet's keys borrow
+   the same attribute for a moment (terminal.js, 'terminal:say').
+   The line's own words are hidden with visibility, not with font-size: 0, so the attribute's words
+   inherit the line's size and tracking unchanged in every type set and desk (letter-spacing is in
+   em: under font-size 0 it came to nothing). They sit exactly where the line's text sits. */
+.tag[data-finale] { position: relative; visibility: hidden; }
+.tag[data-finale]::after {
+  content: attr(data-finale); visibility: visible;
+  position: absolute; top: 0; left: var(--pad-x); right: var(--pad-x);
+  white-space: nowrap; overflow: hidden;
+}
+
+/* A notice from the Bureau, after the answer that brought it on (below its tick box), never
+   between a question and its answer. Lighter than an answer: small, dim, a hairline at its left,
+   the NOTICE mark set in line. Not selectable, so a copied answer does not carry it, and never in
+   the kept copy (terminal.js keeps only questions and answers). */
+.finale-note {
+  margin: calc(var(--lh) / 2) 0 0 var(--gutter);
+  padding-left: 0.75rem; border-left: 1px solid var(--rule);
+  font-size: var(--fs-small); line-height: var(--lh-small); color: var(--phos-dim); text-shadow: none;
+  max-width: 54ch; opacity: 0.85; user-select: none;
+}
+.finale-note-mark {
+  display: inline; margin-right: 0.6em;
+  font-family: var(--display); font-size: 9.5px; line-height: 1; letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--phos-dim);
+}
+.finale-note-text { display: inline; margin: 0; text-wrap: pretty; }
+
+/* ---- the switch-off (Brownout) ---- */
+.screen.finale-off > :not(.finale-veil):not(.finale-plate):not(.visually-hidden) { visibility: hidden; }
+.screen.finale-off::after { animation: none; background: none; }
+.screen.finale-off .finale-veil { opacity: 0 !important; }
+/* the line the picture collapses into, then the dot */
+.finale-line {
+  position: absolute; height: 2px; display: none; pointer-events: none; z-index: 5;
+  background: #fff3df; border-radius: 1px;
+  box-shadow: 0 0 6px 2px rgba(255, 217, 160, 0.85), 0 0 22px 6px rgba(255, 179, 71, 0.45);
+}
+.finale-line.is-on { display: block; }
+
+/* What is left on the glass: an engraved enamel plate, screwed on. */
+.finale-plate {
+  position: absolute; inset: 0; z-index: 5;
+  display: flex; align-items: center; justify-content: center;
+  padding: 1.5rem; text-shadow: none;
+}
+.finale-plate-face {
+  position: relative; max-width: 25rem; padding: 1.25rem 1.6rem 1.2rem;
+  background: linear-gradient(180deg, #f3e8cf 0%, #e9dcbe 100%);
+  color: #2a1d14; border-radius: 4px; text-align: center;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5), inset 0 -2px 0 rgba(58, 35, 23, 0.18), 0 6px 18px rgba(0, 0, 0, 0.55);
+  font-family: var(--display); text-transform: uppercase;
+}
+.finale-plate-face .screw {
+  position: absolute; width: 7px; height: 7px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fbf4e4, #9c8f78 70%);
+  box-shadow: inset 0 0 0 0.5px rgba(42, 29, 20, 0.5);
+}
+.finale-plate-face .screw::after { content: ''; position: absolute; left: 1px; right: 1px; top: 3px; height: 1px; background: rgba(42, 29, 20, 0.55); transform: rotate(35deg); }
+.finale-plate-face .screw:nth-child(1) { left: 7px; top: 7px; }
+.finale-plate-face .screw:nth-child(2) { right: 7px; top: 7px; }
+.finale-plate-face .screw:nth-child(3) { left: 7px; bottom: 7px; }
+.finale-plate-face .screw:nth-child(4) { right: 7px; bottom: 7px; }
+/* engraved: a dark cut with a light lower lip */
+.finale-plate-face p { margin: 0; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55); text-wrap: balance; }
+/* Engraved type no smaller than 12 px. */
+.finale-plate-head { font-size: 12px; letter-spacing: 0.26em; color: #8a3a16; margin-bottom: 0.7rem !important; }
+.finale-plate-main { font-size: 13px; line-height: 1.5; letter-spacing: 0.16em; }
+.finale-plate-small { font-size: 12px; line-height: 1.5; letter-spacing: 0.12em; margin-top: 0.6rem !important; color: #5a4433; }
+.finale-plate-keys { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center; margin-top: 1.1rem; }
+.screen .finale-plate button { font-size: 12px; letter-spacing: 0.14em; padding-left: calc(1em + 0.14em); padding-right: 1em; }
+.screen .finale-plate button.secondary { color: #2a1d14; box-shadow: inset 0 0 0 1px rgba(42, 29, 20, 0.55), 0 2px 0 rgba(42, 29, 20, 0.15); }
+.screen .finale-plate button.secondary:hover { background: rgba(42, 29, 20, 0.06); }
+
+@media (prefers-reduced-motion: reduce) {
+  .finale-veil, .finale-line { display: none; }
+}
+@media (forced-colors: active) {
+  .finale-plate-face { forced-color-adjust: auto; border: 1px solid CanvasText; }
+}
