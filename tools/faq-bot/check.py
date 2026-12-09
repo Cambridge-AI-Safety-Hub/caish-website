@@ -39,12 +39,17 @@ s,x=post('/api/faq/chat',{'password':'mentor-pass-2','message':'go on','state':f
 s,x=post('/api/faq/chat',{'password':'mentor-pass-2','message':'REFUSE'}); check('refusal surfaced', s==422, x)
 s,x=post('/api/faq/chat',{'password':'mentor-pass-2','message':'FAIL500'}); check('upstream error 502', s==502, x)
 time.sleep(61)
-for i in range(2,7):
+# Mentors have ten questions (fellows six). Nine more here, then a pause so the rate limit of ten a
+# minute does not swallow the eleventh and the flag.
+for i in range(2,11):
     s,b=post('/api/faq/chat',{'password':'mentor-pass-2','message':f'q{i}','state':st}); st=b.get('state',st)
-check('6th question ok, 0 left', s==200 and b['questions_left']==0, b.get('questions_left'))
-s,x=post('/api/faq/chat',{'password':'mentor-pass-2','message':'q7','state':st}); check('7th question refused', s==409, x)
+check('10th mentor question ok, 0 left', s==200 and b['questions_left']==0, b.get('questions_left'))
+time.sleep(61)
+s,x=post('/api/faq/chat',{'password':'mentor-pass-2','message':'q11','state':st}); check('11th mentor question refused', s==409, x)
+fs,fb=post('/api/faq/chat',{'password':'fellow-pass-1','message':'f1'}); fst=fb.get('state')
+check('fellow starts with 5 left of 6', fs==200 and fb.get('questions_left')==5, fb.get('questions_left'))
 s,x=post('/api/faq/flag',{'password':'mentor-pass-2','state':st,'turn':2,'email':'a@b.org','note':'unclear'}); check('flag sent', s==200 and x.get('sent'), x)
-s,x=post('/api/faq/flag',{'password':'mentor-pass-2','state':st,'turn':9}); check('flag bad turn 400', s==400, x)
+s,x=post('/api/faq/flag',{'password':'mentor-pass-2','state':st,'turn':99}); check('flag bad turn 400', s==400, x)
 s,x=post('/api/faq/flag',{'password':'mentor-pass-2','state':st,'turn':1,'email':'nonsense'}); check('flag bad email 400', s==400, x)
 time.sleep(61)
 codes=[post('/api/faq/chat',{'password':'nope','message':'hi'})[0] for _ in range(14)]
