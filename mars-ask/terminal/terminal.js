@@ -52,7 +52,8 @@ function welcomeScript(who) {
         ? [['type', ", don't reveal your darkest secrets", 50], ['wait', 1300], ['type', ' unless we can monetize them', 50], ['wait', 1000],
           ['type', ' or', 70], ['wait', 1000], ['type', ' solve a cold case.', 55]]
         : [['type', ", don't reveal your darkest secrets.", 50]])],
-    [['say', 'This machine can answer six questions.'], ['wait', 1100], ['type', ' No more.', 70]],
+    // Only fellows are told of a limit at the start: mentors have ten questions and no line about it (Justin, 9 Dec 2026).
+    ...(who === 'fellow' ? [[['say', 'This machine can answer six questions.'], ['wait', 1100], ['type', ' No more.', 70]]] : []),
   ];
 }
 function welcomeLines(who) {
@@ -67,7 +68,7 @@ function welcomeLines(who) {
     return plain + hot;
   });
 }
-const WELCOME_FOLDED = 'MARS documentation only. Can be wrong. Questions are relayed to the MARS base. Six questions.';
+const welcomeFolded = (who) => 'MARS documentation only. Can be wrong. Questions are relayed to the MARS base.' + (who === 'fellow' ? ' Six questions.' : '');
 const WELCOME_ASK = 'You might start with:';
 const EXAMPLES = {
   any: ['When does the program run?', 'How much time does MARS take each week?', 'What does MARS pay for?'],
@@ -347,15 +348,27 @@ export function createTerminal({ root, events, reducedMotion }) {
     $('ask-form').classList.add('is-locked');
   }
 
+  let pipTotal = 0;
   function setLeft(n) {
     events.emit('terminal:questions-left', { left: n });   // the ending (finale.js) follows the count
     // The six pips beside the counter read this (terminal.css). Purely visual.
     if (n === null) delete $('ask-form').dataset.left;
     else $('ask-form').dataset.left = String(Math.max(0, n));
+    // One pip per question of this conversation (six for fellows, ten for mentors): as many as the
+    // most ever left plus the one just asked, the first n of them lit.
+    if (n !== null) {
+      const pips = document.querySelector('.pips');
+      if (pips) {
+        pipTotal = Math.max(pipTotal, n + 1);
+        while (pips.children.length < pipTotal) pips.appendChild(document.createElement('i'));
+        while (pips.children.length > pipTotal) pips.lastChild.remove();
+        [...pips.children].forEach((pip, k) => pip.classList.toggle('on', k < n));
+      }
+    } else pipTotal = 0;
     if (n === null) { $('left').textContent = ''; return; }
     if (n <= 0) {
       lock();
-      $('left').textContent = 'This conversation has reached its six questions.';
+      $('left').textContent = 'This conversation has reached its limit.';
       $('restart').hidden = true;   // no Start again at the limit (Justin, 9 Dec): the conversation simply ends
       events.emit('terminal:limit');
     } else {
@@ -696,7 +709,7 @@ export function createTerminal({ root, events, reducedMotion }) {
   let wState = 'idle';   // idle, waiting, arriving, open (before a question), folded
   let wTimers = [], introEnded = false;
   events.on('intro:end', () => { introEnded = true; });
-  wBox.querySelector('.welcome-folded').textContent = WELCOME_FOLDED;
+  wBox.querySelector('.welcome-folded').textContent = welcomeFolded(audience());
   wBox.querySelector('.welcome-ask').textContent = WELCOME_ASK;
   wBox.querySelector('.welcome-look').textContent = WELCOME_LOOK;
   wToggle.addEventListener('click', () => setWelcomeOpen(wBody.hidden));
@@ -925,6 +938,8 @@ export function createTerminal({ root, events, reducedMotion }) {
     const url = FAQ_DOCS[audience()];
     if (!a) return;
     if (url) { a.href = url; a.hidden = false; } else a.hidden = true;
+    const folded = document.querySelector('.welcome-folded');
+    if (folded) folded.textContent = welcomeFolded(audience());   // the one-line notice follows the audience too
   }
   function keepAudience(pw, who) {
     if (who === 'mentor' || who === 'fellow') {

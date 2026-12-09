@@ -18,16 +18,17 @@ const AUDIENCES = {
     model: "claude-sonnet-5-5",
     passwords: "FAQ_PASSWORDS_MENTOR",
     reader: "people who mentor a MARS research stream, or are deciding whether to",
+    maxQuestions: 10, // mentors get ten (Justin, 9 Dec 2026)
   },
   fellow: {
     model: "claude-haiku-5-5",
     passwords: "FAQ_PASSWORDS_FELLOW",
     reader: "MARS fellows and people applying to be one",
+    maxQuestions: 6,
     audienceNote: "- This visitor is a fellow or an applicant, not a mentor. The background file also holds facts about how mentors are recruited and managed (mentor application deadlines, mentor selection, what mentors are asked to do or are paid). Those are not for this visitor: do not volunteer them as related context. Mention them only if the visitor asks about mentors directly, and then briefly.",
   },
 };
 
-const MAX_QUESTIONS = 6; // per conversation, then the page asks the visitor to start again
 const MAX_QUESTION_CHARS = 1200;
 const MAX_NOTE_CHARS = 1000;
 const MAX_OUTPUT_TOKENS = 2000; // includes the model's own reasoning
@@ -92,7 +93,8 @@ async function chat(request, env, ctx) {
   const state = body.state ? await openState(body.state, env) : newState(audience);
   if (state.audience !== audience) throw new HttpError(400, "state", "This conversation belongs to the other assistant. Start a new one.");
   const asked = state.messages.filter((m) => m.role === "user").length;
-  if (asked >= MAX_QUESTIONS) throw new HttpError(409, "conversation_full", "This conversation has reached its six questions.");
+  const maxQuestions = AUDIENCES[audience].maxQuestions;
+  if (asked >= maxQuestions) throw new HttpError(409, "conversation_full", "This conversation has reached its limit.");
 
   const [faq, background, usage] = await Promise.all([env.FAQ.get(audience), env.FAQ.get("background"), openForBusiness(env)]);
   if (!faq) throw new Error(`FAQ text for "${audience}" is missing from the FAQ store`);
@@ -120,7 +122,7 @@ async function chat(request, env, ctx) {
       }).catch((err) => console.error("faq: question was answered but NOT logged:", err.message)),
     );
     ctx.waitUntil(countAnswer(env, usage, reply).catch((err) => console.error("faq: today's tally was NOT updated:", err.message)));
-    return { answer: reply.text, turn, questions_left: MAX_QUESTIONS - turn, state: await sealState(state, env) };
+    return { answer: reply.text, turn, questions_left: maxQuestions - turn, state: await sealState(state, env) };
   };
 
   const params = claudeParams(audience, faq, background, messages);
@@ -302,7 +304,7 @@ function instructions(cfg) {
 
 Where you are
 - You sit on a password-protected page of caish.org. The visitor types a question into a terminal-style box and your answer appears above it.
-- A conversation holds at most ${MAX_QUESTIONS} questions. After that the conversation ends, so do not promise to continue later.
+- A conversation holds at most ${cfg.maxQuestions} questions. After that the conversation ends, so do not promise to continue later.
 - Under each of your answers is a tick box labeled "This didn't answer my question". Ticking it sends that question and answer to the MARS team, and the visitor can leave an email address in case the team needs to get back to them (a reply is not promised). This is the only route to a human that you can offer. Do not give an email address or other contact detail unless it appears in your documentation.
 - Every question and answer is saved so the team can see what people ask.
 - You have no tools. You cannot search the web, open links, look up an application or see anything beyond this conversation and your documentation. Never say or imply that you checked something.

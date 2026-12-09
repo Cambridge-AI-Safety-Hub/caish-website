@@ -404,7 +404,7 @@ export function attachFinale({ root, events, reducedMotion }) {
         const left = 4 - debugStage;
         const form = root.querySelector('#ask-form');
         form.dataset.left = String(left);
-        root.querySelector('#left').textContent = left ? `${left} ${left === 1 ? 'question' : 'questions'} left in this conversation.` : 'This conversation has reached its six questions.';
+        root.querySelector('#left').textContent = left ? `${left} ${left === 1 ? 'question' : 'questions'} left in this conversation.` : 'This conversation has reached its limit.';
         if (!left) { form.classList.add('is-locked'); root.querySelector('#message').disabled = true; root.querySelector('#ask').disabled = true; root.querySelector('#restart').hidden = true; }
         go(debugStage, true);
       }, 1200);
