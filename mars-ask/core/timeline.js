@@ -38,9 +38,12 @@ export const STORY = [
 ];
 const OWNER = { black: 'space', flyby: 'space', approach: 'space', descent: 'space' };
 
+const HEAD = 3.0;   // extra seconds of black at the head of the standard cut, for the second card
 // [set-up, story from, story to], laid end to end in film time.
 const EDITS = {
-  standard: STORY.map((s) => [s.name, s.start, s.end]),
+  // The black opens three seconds early (story time below zero is more black), so that the two
+  // title cards can follow one another unhurried (Justin, 9 Dec 2026).
+  standard: STORY.map((s) => [s.name, s.name === 'black' ? s.start - HEAD : s.start, s.end]),
   // About 26 s. The card is shorter; the fly-past is cut in as the craft is already gliding in
   // and cut away on its burn, straight to Mars with a face (an axial cut on the action); the
   // landing ends on the settle; the push is cut in on the hold on the skyline.
@@ -131,13 +134,16 @@ const SECTOR = { id: 'sector', where: 'bottom', align: 'centre', text: 'SECTOR: 
 const OXFORD = { id: 'oxford', where: 'bottom', align: 'centre', text: 'OXFORD, MARS' };
 const SUPERS_BY_CUT = {
   standard: [
-    { ...TITLE, start: 0.5, end: 4.0, fadeIn: 1.1, fadeOut: 0.9 },
+    // Two cards, one after the other: who, then what (Justin, 9 Dec 2026). All later times are
+    // three seconds on from where they were, with the extra black at the head (HEAD).
+    { id: 'title', where: 'centre', mark: 'roundel', text: 'CAMBRIDGE AI SAFETY HUB', start: 0.5, end: 3.6, fadeIn: 1.1, fadeOut: 0.8 },
+    { id: 'title2', where: 'centre', text: 'BUREAU OF MENTORED RESEARCH', start: 3.9, end: 6.9, fadeIn: 0.9, fadeOut: 0.9 },
     // As the disc first shows a face, before the island can be made out.
-    { ...DEST, start: 12.9, end: 16.0, fadeIn: 0.8, fadeOut: 0.8 },
+    { ...DEST, start: 12.9 + HEAD, end: 16.0 + HEAD, fadeIn: 0.8, fadeOut: 0.8 },
     // As the island becomes unmistakable, through the slow arrival on it and the tip into the dive.
-    { ...SECTOR, start: 16.7, end: 21.6, fadeIn: 0.8, fadeOut: 0.9 },
+    { ...SECTOR, start: 16.7 + HEAD, end: 21.6 + HEAD, fadeIn: 0.8, fadeOut: 0.9 },
     // On the beat the push holds on the skyline (scenes/surface.js, HOLD).
-    { ...OXFORD, start: 34.6, end: 38.2, fadeIn: 0.9, fadeOut: 0.9 },
+    { ...OXFORD, start: 34.6 + HEAD, end: 38.2 + HEAD, fadeIn: 0.9, fadeOut: 0.9 },
   ],
   brisk: [
     { ...TITLE, start: 0.1, end: 2.25, fadeIn: 0.5, fadeOut: 0.55 },

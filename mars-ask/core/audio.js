@@ -121,7 +121,11 @@ export function createAudio({ events } = {}) {
   const log = logging ? (globalThis.__marsAudioLog = { frames: [], cues: [] }) : null;
 
   let remembered = false;
-  try { remembered = localStorage.getItem(STORE) === 'on'; } catch { /* private mode */ }
+  // Sound is ON by default (Justin, 9 Dec 2026): only a visitor who switched it off stays silent.
+  // A browser will not let a page make sound before the visitor's first click or key press, so
+  // it starts at that moment (see the end of this function).
+  remembered = true;
+  try { remembered = localStorage.getItem(STORE) !== 'off'; } catch { /* private mode */ }
 
   function load(name) {
     if (!buffers.has(name)) {
