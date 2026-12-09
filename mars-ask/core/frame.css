@@ -1,0 +1,65 @@
+/* The letterbox and the supers. Owner: look lead. Driven by core/frame.js.
+   Michroma (the free cut of Microgramma): capitals only, tracked, one weight, never synthesised. */
+
+.mf {
+  --mf-bar: 0px;          /* set by frame.js: the bar height at full letterbox */
+  --mf-open: 0;           /* 0 = letterbox, 1 = bars retracted */
+  --mf-bar-colour: #000000;  /* true black: never lighter than the picture, even on the title card's black */
+  --mf-type: #efe2c6;     /* cream */
+  --mf-dim: #b87a2a;      /* dim phosphor, for the label half of "LABEL: VALUE" */
+  --mf-accent: #d4551f;   /* tangerine, for the roundel */
+  --mf-gutter: max(1.5rem, 6vw);
+  position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden;
+  font-family: "Michroma", "Eurostile", "Arial Narrow", sans-serif;
+  font-synthesis: none; font-kerning: normal; text-rendering: geometricPrecision;
+  -webkit-font-smoothing: antialiased; color: var(--mf-type);
+}
+html.no-scene .mf { display: none; }
+
+.mf-bar {
+  position: absolute; left: 0; right: 0; height: var(--mf-bar);
+  background: var(--mf-bar-colour);
+  will-change: transform;
+}
+.mf-top { top: 0; transform: translateY(calc(var(--mf-open) * -100%)); }
+.mf-bottom { bottom: 0; transform: translateY(calc(var(--mf-open) * 100%)); }
+
+.mf-super {
+  --mf-track: 0.2em;
+  position: absolute; white-space: nowrap; text-transform: uppercase;
+  font-size: clamp(10px, 0.42vw + 5px, 12.5px); line-height: 1; font-weight: 400;
+  letter-spacing: var(--mf-track);
+  opacity: 0;
+}
+/* Tracking adds space after the last letter: pull it back so the line is optically centred. */
+.mf-line > :last-child { margin-right: calc(-1 * var(--mf-track)); }
+
+/* In a bar: centred on the bar's height, on the gutter or the centre line. */
+.mf-top .mf-super, .mf-bottom .mf-super { top: 50%; transform: translateY(-50%); }
+.mf-bar .mf-align-centre { left: 50%; transform: translate(-50%, -50%); }
+.mf-bar .mf-align-left { left: var(--mf-gutter); }
+.mf-bar .mf-align-right { right: var(--mf-gutter); }
+/* A bar too thin for type (a very wide window): the super sits just inside the picture. */
+.mf-thin .mf-top .mf-super { top: calc(100% + 1.4rem); }
+.mf-thin .mf-bottom .mf-super { top: auto; bottom: calc(100% + 1.4rem); transform: none; }
+.mf-thin .mf-bottom .mf-align-centre { transform: translateX(-50%); }
+
+.mf-label { color: var(--mf-dim); }
+.mf-value { color: var(--mf-type); }
+
+/* Centre of the picture: a title card. */
+.mf-centre { position: absolute; inset: 0; display: grid; place-items: center; }
+.mf-centre .mf-super {
+  position: static; grid-area: 1 / 1; display: flex; flex-direction: column; align-items: center;
+  font-size: clamp(12px, 0.7vw + 6px, 17px);
+}
+.mf-mark { width: 1.9em; height: 1.9em; color: var(--mf-accent); margin-bottom: 1.6em; }
+.mf-rule { width: 2.5em; height: 1px; background: currentColor; opacity: 0.35; margin: 1.15em 0 1.05em; }
+.mf-sub {
+  font-size: max(10px, 0.62em); letter-spacing: 0.24em; margin-right: -0.24em;
+  color: var(--mf-type); opacity: 0.72;
+}
+/* On a phone the subtitle must stay narrower than the main line: a title card tapers. */
+@media (max-width: 480px) {
+  .mf-centre .mf-sub { letter-spacing: 0.14em; margin-right: -0.14em; }
+}

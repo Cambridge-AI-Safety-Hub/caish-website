@@ -11,7 +11,7 @@ You are editing caish.org, the website of the Cambridge AI Safety Hub. Read READ
 
 ## How the site is built
 
-- Plain HTML, CSS and a little JavaScript, served as static files. Do not add a framework, a package manager, a build tool, a CSS library or server-side code.
+- Plain HTML, CSS and a little JavaScript, served as static files. Do not add a framework, a build tool, a CSS library or server-side code. The one exception is the MARS FAQ assistant (README.md, "MARS FAQ assistant"): `worker/index.js` is server code and `package.json` holds its single dependency. Do not add other dependencies or more server code without Justin.
 - Reuse the classes in `styles.css` and the patterns on similar pages before writing new CSS. Page-specific styles go in that page's own `<style>` block.
 - The nav and footer are copied into every page. A change to either must be made in every HTML file that has them.
 - New pages: copy the closest existing page, update the `<title>`, description and Open Graph tags, and keep the `styles.css?v=` and `enhancements.js?v=` links (the deploy stamps the version).

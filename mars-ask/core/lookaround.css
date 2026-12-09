@@ -1,0 +1,158 @@
+/* The look-around's controls and the binoculars (core/lookaround.js). Owner: integrator.
+   Keycaps in the Bureau's manner: Michroma capitals on ink plates (the turn keys, Binoculars),
+   tangerine for the one primary action (Return to terminal). Phosphor focus rings. */
+
+.lk-ui { position: fixed; inset: 0; z-index: 3; pointer-events: none; font-synthesis: none; }
+.lk-ui button, .lk-tape { pointer-events: auto; }
+html:not(.lk-on) .lk-ui > :not(.lk-glass) { display: none; }
+
+/* Grabbing the world outside the chat. */
+html.lk-on #scene, html.lk-on #scene canvas { cursor: grab; touch-action: none; }
+html.lk-dragging, html.lk-dragging * { cursor: grabbing !important; user-select: none; -webkit-user-select: none; }
+
+/* ---- the keycaps ---- */
+.lk-key, .lk-cap {
+  font: 400 10.5px/1 "Michroma", "Eurostile", "Arial Narrow", sans-serif;
+  text-transform: uppercase; letter-spacing: 0.2em; color: #efe2c6;
+  background: rgba(23, 16, 11, 0.58); border: 1px solid rgba(239, 226, 198, 0.3); border-radius: 5px;
+  box-shadow: 0 3px 0 rgba(12, 8, 5, 0.55), inset 0 1px 0 rgba(239, 226, 198, 0.1);
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: transform 60ms ease-out, box-shadow 60ms ease-out, opacity 160ms ease, background-color 120ms ease;
+}
+.lk-key:hover, .lk-cap:hover { border-color: rgba(239, 226, 198, 0.75); background: rgba(23, 16, 11, 0.82); opacity: 1; }
+.lk-key:active, .lk-cap:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(12, 8, 5, 0.55), inset 0 1px 0 rgba(239, 226, 198, 0.1); }
+.lk-key:focus-visible, .lk-cap:focus-visible { outline: 2px solid #ffb347; outline-offset: 3px; opacity: 1; }
+
+/* the two turn keys at the edges of the screen, quiet until wanted */
+.lk-key {
+  position: fixed; top: calc(50svh - 28px); width: 34px; height: 56px; padding: 0;
+  display: grid; place-items: center; opacity: 0.55;
+}
+.lk-key span { font-size: 22px; line-height: 1; letter-spacing: 0; margin-top: -3px; }
+.lk-left { left: max(10px, env(safe-area-inset-left)); }
+.lk-right { right: max(10px, env(safe-area-inset-right)); }
+
+/* Return and Binoculars: bottom centre while turned away. At rest the Binoculars key sits under
+   the bearing strip in the widest strip of world beside the cabinet (lookaround.js placeRest sets
+   left and top), and both are hidden until placed, or if no strip is wide enough. */
+.lk-row {
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: max(1.25rem, env(safe-area-inset-bottom));
+  display: flex; gap: 10px; align-items: center;
+}
+.lk-cap { min-height: 44px; padding: 0 1.15em 0 calc(1.15em + 0.2em); white-space: nowrap; display: inline-flex; align-items: center; gap: 0.9em; }
+.lk-cap kbd {
+  font: inherit; font-size: 9.5px; letter-spacing: 0; padding: 3px 5px 2px; border-radius: 3px;
+  border: 1px solid rgba(239, 226, 198, 0.35); color: rgba(239, 226, 198, 0.8);
+}
+.lk-bino-btn[aria-pressed="true"] { border-color: #ffb347; color: #ffb347; }
+.lk-bino-btn[aria-pressed="true"] kbd { border-color: rgba(255, 179, 71, 0.6); color: #ffb347; }
+/* The magnification while the binoculars are up: minus, the steps (the current one lit), plus,
+   one plate of keys in the manner of a zoom ring's engraved scale. Then Frame it, which keeps its
+   place in the row (hidden, not removed) so the row does not jump as it comes and goes. */
+.lk-zoom, .lk-frame { display: none; }
+html.lk-mode-a.lk-raised .lk-zoom { display: inline-flex; }
+html.lk-mode-a.lk-raised .lk-frame { display: inline-flex; }
+.lk-zoom {
+  align-items: stretch; min-height: 44px; border-radius: 5px; overflow: hidden;
+  background: rgba(23, 16, 11, 0.58); border: 1px solid rgba(239, 226, 198, 0.3);
+  box-shadow: 0 3px 0 rgba(12, 8, 5, 0.55), inset 0 1px 0 rgba(239, 226, 198, 0.1);
+}
+.lk-z {
+  font: 400 10.5px/1 "Michroma", "Eurostile", "Arial Narrow", sans-serif; letter-spacing: 0.06em;
+  color: rgba(239, 226, 198, 0.78); background: transparent; border: 0; margin: 0;
+  min-width: 42px; padding: 0 9px; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  font-variant-numeric: tabular-nums; transition: color 120ms ease, background-color 120ms ease;
+}
+.lk-z + .lk-z { border-left: 1px solid rgba(239, 226, 198, 0.16); }
+.lk-z-out, .lk-z-in { font-size: 17px; font-family: "Arial Narrow", sans-serif; color: #efe2c6; min-width: 38px; }
+.lk-z:hover:not(:disabled) { background: rgba(239, 226, 198, 0.1); color: #fff1d6; }
+.lk-z:active:not(:disabled) { background: rgba(239, 226, 198, 0.16); }
+.lk-z:focus-visible { outline: 2px solid #ffb347; outline-offset: -3px; }
+.lk-z:disabled { color: rgba(239, 226, 198, 0.28); cursor: default; }
+.lk-z[aria-pressed="true"] {
+  color: #ffb347; background: rgba(255, 179, 71, 0.12);
+  box-shadow: inset 0 -2px 0 #ffb347; text-shadow: 0 0 0.45em rgba(255, 179, 71, 0.45);
+}
+/* Frame it names what it would frame ("Frame the fingerpost"), so its width changes: it sits on
+   its own just above the row, under the readout, and never pushes the other keys about. */
+.lk-frame { position: absolute; left: 50%; bottom: calc(100% + 10px); transform: translateX(-50%); }
+.lk-frame:active { transform: translate(-50%, 2px); }
+.lk-frame:disabled { visibility: hidden; }
+/* the corner brackets round the thing Frame it would frame */
+.lk-brackets path { fill: none; stroke: #ffb347; stroke-width: 1.5; stroke-opacity: 0.85; stroke-linecap: square; filter: drop-shadow(0 0 1.5px rgba(12, 8, 5, 0.9)); }
+
+.lk-return {
+  color: #17100b; border: 0;
+  background: linear-gradient(180deg, #e2672c 0%, #d4551f 55%, #c24c1b 100%);
+  box-shadow: 0 3px 0 #8a3514, inset 0 1px 0 rgba(255, 217, 160, 0.35);
+}
+.lk-return:hover { background: linear-gradient(180deg, #ea7339 0%, #dc5c24 55%, #cb511e 100%); }
+.lk-return:active { box-shadow: 0 1px 0 #8a3514, inset 0 1px 0 rgba(255, 217, 160, 0.35); }
+
+/* ---- the bearing strip ---- */
+.lk-tape {
+  position: fixed; top: max(14px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+  width: 300px; height: 30px; border-radius: 4px;
+  background: linear-gradient(180deg, rgba(23, 16, 11, 0.5), rgba(23, 16, 11, 0.34));
+  box-shadow: inset 0 0 0 1px rgba(239, 226, 198, 0.16);
+  cursor: pointer; opacity: 0.72; transition: opacity 160ms ease;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+}
+.lk-tape:hover, html.lk-away .lk-tape { opacity: 1; }
+html.lk-on:not(.lk-away):not(.lk-rest-placed) .lk-tape,
+html.lk-on:not(.lk-away):not(.lk-rest-placed) .lk-row { visibility: hidden; }
+html.lk-rest-placed:not(.lk-away) .lk-bino-btn { opacity: 0.86; }
+html.lk-rest-placed:not(.lk-away) .lk-bino-btn:hover, html.lk-rest-placed:not(.lk-away) .lk-bino-btn:focus-visible { opacity: 1; }
+.lk-tape canvas { display: block; width: 100%; height: 100%; }
+
+/* ---- the binoculars ---- */
+.lk-glass { position: fixed; inset: 0; z-index: 0; pointer-events: none; visibility: hidden; opacity: 0; }
+.lk-glass svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.lk-soft {
+  position: absolute; inset: 0;
+  -webkit-backdrop-filter: blur(2.2px) saturate(0.9); backdrop-filter: blur(2.2px) saturate(0.9);
+}
+.lk-readout {
+  position: absolute; left: 50%; transform: translate(-50%, -100%);
+  display: flex; gap: 1.6em; align-items: baseline;
+  font: 400 10.5px/1 "Michroma", "Eurostile", "Arial Narrow", sans-serif; letter-spacing: 0.2em;
+  color: #ffb347; text-shadow: 0 0 0.45em rgba(255, 179, 71, 0.35), 0 0 2px rgba(12, 8, 5, 0.9);
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+/* The readout sits on the picture, which may be bright sky: a small ink plate keeps it legible,
+   in the manner of the keycaps. */
+.lk-readout { background: rgba(23, 16, 11, 0.72); padding: 7px 12px 6px 14px; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(255, 179, 71, 0.2), 0 1px 6px rgba(12, 8, 5, 0.35); }
+.lk-sep { width: 1px; height: 9px; background: rgba(255, 179, 71, 0.45); align-self: center; }
+
+/* The focus pull as the binoculars settle. */
+#scene.lk-focus canvas { animation: lk-focus 620ms cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+@keyframes lk-focus {
+  0% { filter: blur(3.2px); }
+  55% { filter: blur(0.5px); }
+  72% { filter: blur(0.9px); }
+  100% { filter: none; }
+}
+
+/* ---- the telescope (?look=b): the ring and the step keys only while looking through it ---- */
+html.lk-mode-b .lk-tape { width: 440px; }
+html.lk-mode-b:not(.lk-raised) .lk-tape, html.lk-mode-b:not(.lk-raised) .lk-key { display: none; }
+html.lk-mode-b #scene, html.lk-mode-b #scene canvas { cursor: auto; }
+
+/* ---- narrow windows: no looking around (phones are out of scope); nothing may break ---- */
+@media (max-width: 700px) {
+  .lk-ui { display: none; }
+  html.lk-on #scene, html.lk-on #scene canvas { cursor: auto; touch-action: auto; }
+}
+
+html.lk-rm .lk-key, html.lk-rm .lk-cap, html.lk-rm .lk-tape, html.lk-rm .lk-z { transition: none; }
+@media (forced-colors: active) {
+  .lk-key, .lk-cap, .lk-zoom { border: 1px solid ButtonText; }
+  .lk-z[aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: -3px; }
+}
+
+/* Justin, 9 Dec 2026: the Binoculars and Return to terminal keys sit at the bottom left,
+   immediately right of the Sound key, at rest and when turned away, with the same gap between
+   them as before. This overrides the placement in the open strip (placeRest in lookaround.js). */
+.lk-row { left: calc(max(1.25rem, env(safe-area-inset-left)) + 156px) !important; right: auto !important; top: auto !important; bottom: max(1.25rem, env(safe-area-inset-bottom)) !important; transform: none !important; }
+html.lk-on:not(.lk-away) .lk-row { visibility: visible !important; }

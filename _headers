@@ -33,3 +33,27 @@
 /hardware/schedule/*
   X-Robots-Tag: noindex, nofollow
   Cache-Control: no-cache, no-store, must-revalidate
+# The MARS assistant: an unlisted page. Its own files may be kept for five minutes,
+# and the 3D library never changes once uploaded.
+/mars-ask
+  X-Robots-Tag: noindex, nofollow
+  Referrer-Policy: no-referrer
+  Cache-Control: no-cache, no-store, must-revalidate
+  # This page only: three.js reads pictures stored inside its 3D model files through blob: URLs,
+  # which the site-wide policy blocks. blob: URLs are made by the page's own scripts. No frames, no outside forms.
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' blob:; frame-src 'none'; media-src 'self'; base-uri 'self'; form-action 'self'
+/mars-ask.html
+  X-Robots-Tag: noindex, nofollow
+  Referrer-Policy: no-referrer
+  Cache-Control: no-cache, no-store, must-revalidate
+  # This page only: three.js reads pictures stored inside its 3D model files through blob: URLs,
+  # which the site-wide policy blocks. blob: URLs are made by the page's own scripts. No frames, no outside forms.
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' blob:; frame-src 'none'; media-src 'self'; base-uri 'self'; form-action 'self'
+/mars-ask/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: public, max-age=300, must-revalidate
+/mars-ask/vendor/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable

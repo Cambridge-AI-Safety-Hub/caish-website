@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<!--
+  PROPERTY OF THE BUREAU OF MENTORED RESEARCH
+  TERMINAL 6 · TAG 0001024 · EST. 2024
+  IF FOUND, PLEASE RETURN TO OXFORD (MARS)
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>MARS Terminal</title>
+  <meta name="description" content="Ask a question about the MARS program.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="/images/favicon.png">
+  <link rel="apple-touch-icon" href="/images/favicon.png">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Two faces and nothing else (tools/faq-bot/art-direction.md, "Type").
+       IBM Plex Mono: everything read on the CRT (400, 400 italic, 500, 600).
+       Michroma, the free cut of Microgramma: the supers, the masthead, labels and keycaps (one weight).
+       The two regular weights are preloaded so the first frame of the chat is set in the right face.
+       The preload URLs are Google's latin subsets as served in December 2026: if Google issues a
+       new version of a font they go stale, and the browser simply fetches the new file as well. -->
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="https://fonts.gstatic.com/s/ibmplexmono/v23/-F63fjptAgt5VM-kVkqdyU8n1i8q131nj-o.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="https://fonts.gstatic.com/s/michroma/v21/PN_zRfy9qWD8fEagAPg9pTn5_PDb.woff2">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&family=Michroma&display=swap" rel="stylesheet">
+
+  <!-- The page is a short WebGL film that ends at a terminal holding the chat.
+       Design and module layout: tools/faq-bot/intro-design.md. Owner of this file: integrator. -->
+  <link rel="stylesheet" href="/mars-ask/terminal/terminal.css">
+  <link rel="stylesheet" href="/mars-ask/core/frame.css">
+  <link rel="stylesheet" href="/mars-ask/core/lookaround.css">
+  <link rel="stylesheet" href="/mars-ask/terminal/finale.css">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { font-size: 16px; -webkit-font-smoothing: antialiased; background: #000; }
+    html, body { height: 100%; overflow: hidden; }
+    body { color: #efe2c6; }
+    #scene { position: fixed; inset: 0; z-index: 0; }
+    #scene canvas { display: block; width: 100%; height: 100%; }
+    html.no-scene #scene { display: none; }
+    #skip {
+      position: fixed; right: max(1.25rem, env(safe-area-inset-right)); bottom: max(1.25rem, env(safe-area-inset-bottom)); z-index: 3;
+      font: 400 10.5px/1 "Michroma", "Eurostile", "Arial Narrow", sans-serif; font-synthesis: none;
+      text-transform: uppercase; letter-spacing: 0.2em; color: #efe2c6;
+      background: rgba(23, 16, 11, 0.55); border: 1px solid rgba(239, 226, 198, 0.45); border-radius: 3px;
+      padding: 0 1.1em 0 calc(1.1em + 0.2em); min-height: 44px; cursor: pointer;
+    }
+    #sound {
+      position: fixed; left: max(1.25rem, env(safe-area-inset-left)); bottom: max(1.25rem, env(safe-area-inset-bottom)); z-index: 3;
+      font: 400 10.5px/1 "Michroma", "Eurostile", "Arial Narrow", sans-serif; font-synthesis: none;
+      text-transform: uppercase; letter-spacing: 0.2em; color: #efe2c6;
+      background: rgba(23, 16, 11, 0.55); border: 1px solid rgba(239, 226, 198, 0.3); border-radius: 3px;
+      padding: 0 1.1em 0 calc(1.1em + 0.2em); min-height: 44px; cursor: pointer; opacity: 0.8;
+    }
+    #sound[aria-pressed="true"] { border-color: #ffb347; color: #ffb347; opacity: 1; }
+    /* The written FAQ for this visitor (mentor or fellow), bottom right, same dress as the sound key. */
+    #official-faq {
+      position: fixed; right: max(1.25rem, env(safe-area-inset-right)); bottom: max(1.25rem, env(safe-area-inset-bottom)); z-index: 3;
+      font: 400 10.5px/1 "Michroma", "Eurostile", "Arial Narrow", sans-serif; font-synthesis: none;
+      text-transform: uppercase; letter-spacing: 0.2em; color: #efe2c6; text-decoration: none;
+      background: rgba(23, 16, 11, 0.55); border: 1px solid rgba(239, 226, 198, 0.3); border-radius: 3px;
+      padding: 0 1.1em 0 calc(1.1em + 0.2em); min-height: 44px; display: inline-flex; align-items: center; opacity: 0.8;
+    }
+    #official-faq[hidden] { display: none; }
+    /* Never under the film's Skip intro key, which sits in the same corner. */
+    #skip:not([hidden]) ~ #official-faq { display: none; }
+    #official-faq:hover, #official-faq:focus-visible { opacity: 1; border-color: #ffb347; color: #ffb347; }
+    /* The label states the setting ("Sound: off", "Sound: on"), so it cannot be read as the action.
+       main.js writes "Sound on"/"Sound off" into the button: that text is set to nothing here and
+       the label drawn after it. Screen readers get aria-label "Sound" with aria-pressed. The padding
+       is in px because em would follow the zeroed size. */
+    #sound { font-size: 0; letter-spacing: 0; padding: 0 11.55px 0 13.65px; }
+    #sound::after { content: 'Sound: off'; font-size: 10.5px; letter-spacing: 0.2em; }
+    #sound[aria-pressed="true"]::after { content: 'Sound: on'; }
+    #sound:hover, #sound:focus-visible { border-color: #efe2c6; background: rgba(23, 16, 11, 0.8); opacity: 1; }
+    #sound:focus-visible { outline: 2px solid #ffb347; outline-offset: 3px; }
+    @media (max-width: 480px) { #sound { bottom: auto; top: max(0.5rem, env(safe-area-inset-top)); left: max(0.5rem, env(safe-area-inset-left)); min-height: 36px; padding: 0 9.9px 0 11.7px; } #sound::after { font-size: 9px; } }
+    #skip:hover, #skip:focus-visible { border-color: #efe2c6; background: rgba(23, 16, 11, 0.8); }
+    #skip:focus-visible { outline: 2px solid #ffb347; outline-offset: 3px; }
+    #skip:active { transform: translateY(1px); }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    [hidden] { display: none !important; }
+  </style>
+  <script type="importmap">{ "imports": { "three": "/mars-ask/vendor/three.module.min.js" } }</script>
+</head>
+<body>
+  <div id="scene"></div>
+  <div id="frame"></div>
+  <main id="terminal" aria-label="Ask about MARS"></main>
+  <button type="button" id="skip" hidden>Skip intro</button>
+  <button type="button" id="sound" aria-label="Sound" aria-pressed="false" hidden>Sound off</button>
+  <a id="official-faq" target="_blank" rel="noopener" hidden>Official FAQ</a>
+  <noscript><p style="color:#ffb347;background:#17100b;padding:2rem;font:15px/24px 'IBM Plex Mono',ui-monospace,Menlo,monospace">This page needs JavaScript to ask questions.</p></noscript>
+  <script type="module" src="/mars-ask/main.js"></script>
+</body>
+</html>
