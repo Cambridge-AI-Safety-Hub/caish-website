@@ -391,9 +391,23 @@ async function audienceFor(password, env) {
   return found;
 }
 
+const localHits = new Map(); // ip -> times of its requests in the last minute (fallback only)
 async function rateLimit(request, env) {
-  if (!env.FAQ_RATE) throw new Error("FAQ_RATE rate limit binding is missing");
   const who = request.headers.get("cf-connecting-ip") || "unknown";
+  if (!env.FAQ_RATE) {
+    // Cloudflare does not attach the rate-limit binding to preview versions of a Worker (seen on
+    // 9 Dec 2026). Without it, count in this instance's own memory: weaker, because each instance
+    // counts separately, but never unlimited, and the daily ceilings on answers and spend still
+    // hold. Said loudly on every request so that it cannot go unnoticed in production.
+    console.error("faq: FAQ_RATE rate limit binding is missing: using the in-memory fallback");
+    const now = Date.now();
+    const seen = (localHits.get(who) || []).filter((t) => now - t < 60_000);
+    seen.push(now);
+    localHits.set(who, seen);
+    if (localHits.size > 5000) localHits.clear();
+    if (seen.length > 10) throw new HttpError(429, "slow_down", "Too many requests. Wait a minute and try again.");
+    return;
+  }
   const { success } = await env.FAQ_RATE.limit({ key: who });
   if (!success) throw new HttpError(429, "slow_down", "Too many requests. Wait a minute and try again.");
 }
