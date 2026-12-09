@@ -65,6 +65,10 @@ export default {
     } catch (err) {
       if (err instanceof HttpError) return json({ error: err.code, message: err.message }, err.status);
       console.error("faq: unhandled", err && err.stack ? err.stack : err);
+      // A missing setting is named (its name only, never a value), so that a broken deployment
+      // can be diagnosed from outside without the Worker's logs.
+      const text = String((err && err.message) || "");
+      if (/ is not set$| binding is missing$/.test(text)) return json({ error: "config", message: text }, 500);
       return json({ error: "server", message: "Something went wrong on our side." }, 500);
     }
   },
