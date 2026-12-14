@@ -12,7 +12,9 @@ const root = document.documentElement;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // The film plays once per browser, not once per tab: a visitor who clicks the email link again,
 // or reloads in the middle of the film, goes straight to the chat. The flag holds no secret.
-const SEEN = 'mars-ask-intro-seen';
+// The key was renamed on 14 Dec 2026: under the old one, visitors whose scenes loaded slowly were
+// marked as having seen a film that never played. Everyone gets it once under the new key.
+const SEEN = 'mars-ask-intro-seen-2';
 let seen = false;
 try { seen = localStorage.getItem(SEEN) === '1' || sessionStorage.getItem(SEEN) === '1'; } catch { /* private mode */ }
 // ?intro=1 forces the opening to play again (for testing), ?intro=0 skips it.
@@ -81,13 +83,14 @@ if (!canWebGL2()) {
   const skip = () => {
     if (director) return director.skip();
     skipAsked = true; // the scene is still loading: show the terminal now, the scene joins at idle
+    try { localStorage.setItem(SEEN, '1'); } catch { /* private mode */ }   // they chose to skip: do not show it again
     skipButton.hidden = true;
     terminal.show({ immediate: true });
   };
   if (playIntro && !reducedMotion) {
     skipButton.hidden = false;
-    // Seen as soon as it starts: a reload in the middle of the film should not start it again.
-    try { localStorage.setItem(SEEN, '1'); } catch { /* private mode */ }
+    // Marked as seen by the director when the film really starts (core/director.js), not here:
+    // a visitor who gives up or times out while it loads has not seen it.
   }
   skipButton.addEventListener('click', skip);
   // Escape, Enter, Space or starting to type skips the film. A typed letter is not lost: the
