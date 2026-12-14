@@ -23,7 +23,11 @@ import { configureShadows } from './lights.js';
 import { createFrame } from './frame.js';
 import { createLookAround } from './lookaround.js';
 
-const LOAD_BUDGET_MS = 2500; // if the scenes are not built by then, the visitor goes straight to the terminal
+// How long the film waits for its scenes before giving up and showing the terminal. It was 2.5 s,
+// which a first visit on an ordinary connection often missed (the models alone are tens of MB),
+// so first-time visitors got no film at all (found 14 Dec 2026). The screen is black with the Skip
+// intro key while it waits.
+const LOAD_BUDGET_MS = 25000;
 const IDLE_FRAME_MS = 1000 / 30; // behind the chat the scene is calm: 30 frames a second is plenty
 const IDLE_FRAME_LOW_MS = 1000 / 20;
 const WAKE_MS = 2500;            // reduced motion: after a change, render this long (the lamp's longest change is 2 s), then stop
@@ -37,6 +41,7 @@ const SCREEN_CSS = '#' + palette.ink.toString(16).padStart(6, '0'); // = --scree
 export async function startDirector(opts) {
   const { host, events, terminal, reducedMotion } = opts;
   let playIntro = opts.playIntro && !reducedMotion;
+  let filmStarted = false;   // true once the film has actually begun (not while its scenes load)
   // The resting composition (core/fit.js DESK): terminal.css lays the panel out by it, before
   // the first dock pose is fitted to the panel.
   if (DESK !== 'a') document.documentElement.dataset.desk = DESK;
@@ -264,7 +269,8 @@ export async function startDirector(opts) {
       ended = true;
       phase = 'idle';
       t = Math.max(t, INTRO_LENGTH);
-      try { localStorage.setItem('mars-ask-intro-seen', '1'); } catch { /* private mode */ }
+      // Seen only if the film really played: a visitor whose scenes were too slow gets it next time.
+      if (filmStarted) { try { localStorage.setItem('mars-ask-intro-seen-2', '1'); } catch { /* private mode */ } }
       if (opts.skipButton) opts.skipButton.hidden = true;
       if (filmFrame) { filmFrame.clear(); filmFrame.setBars(1); }
       events.emit('intro:end', { skipped });
@@ -285,6 +291,8 @@ export async function startDirector(opts) {
   }
 
   if (playIntro) {
+    filmStarted = true;
+    try { localStorage.setItem('mars-ask-intro-seen-2', '1'); } catch { /* private mode */ }   // a reload mid-film does not start it again
     events.emit('intro:start', { tier: ctx.quality.name });
   } else {
     finishIntro(true);
