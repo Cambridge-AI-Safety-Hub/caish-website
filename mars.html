@@ -65,8 +65,8 @@
     .skip-link{position:absolute;top:-100px;left:0;background:#1a1a1a;color:#fefefe;padding:8px 16px;z-index:100}
     .btn-primary{display:inline-block;padding:0.75rem 2rem;background:#1a1a1a;color:#fefefe;font-family:'Space Mono',monospace;font-size:0.8rem;text-decoration:none;border-radius:6px}
     .nav-toggle{display:none}
-    .mars-interest p{margin-bottom:0.75rem}
-    .mars-interest .btn-wrapper{margin-top:1.75rem}
+    .mars-apply-cards .mars-phase{display:flex;flex-direction:column}
+    .mars-apply-cards .btn-wrapper{margin-top:auto;padding-top:1.5rem}
     @media(max-width:600px){.nav-links{display:none}.nav-toggle{display:block;background:none;border:none;cursor:pointer;padding:0.5rem}.nav-toggle span{display:block;width:24px;height:2px;background:#1a1a1a;margin:5px 0}.mars-hero-header{padding:6rem 1.25rem 1.5rem}.mars-hero-header--centered .mars-hero-inner{max-width:100%}.mars-hero-grid{grid-template-columns:repeat(3,1fr);padding:0 1.25rem;gap:3px}.mars-hero-buttons{flex-direction:column;align-items:stretch}.mars-hero-buttons .btn-primary{text-align:center}}
   </style>
 
@@ -215,13 +215,22 @@
 
       <div class="divider"><div class="divider-line"></div></div>
 
-      <h2 id="express-interest">Express Interest</h2>
+      <h2 id="express-interest">Apply</h2>
 
-      <div class="mars-interest">
-        <p>Want to join the MARS research programme? We&rsquo;ll contact you when applications open.</p>
-        <p>Have a project you&rsquo;d like to supervise? We&rsquo;ll contact you when mentor applications open.</p>
-        <div class="btn-wrapper">
-          <a class="btn-primary" href="https://airtable.com/appCXi35UpPOBvpdX/pagB6LPuOuldMSe6L/form" target="_blank" rel="noopener">Express interest here</a>
+      <div class="mars-phases mars-apply-cards">
+        <div class="mars-phase">
+          <h3>Apply to Mentor</h3>
+          <p>MARS VI is planned for April 2027.<br>MARS VII is planned for June or July 2027.</p>
+          <div class="btn-wrapper">
+            <a class="btn-primary" href="https://airtable.com/appvO0SPdvWMoEnLO/pagkVL5IjDuYfO5wL/form" target="_blank" rel="noopener">Apply here</a>
+          </div>
+        </div>
+        <div class="mars-phase">
+          <h3>Express Interest as a Fellow</h3>
+          <p>Fellow applications open soon. Be notified when they open.</p>
+          <div class="btn-wrapper">
+            <a class="btn-primary" href="https://airtable.com/appCXi35UpPOBvpdX/pagB6LPuOuldMSe6L/form" target="_blank" rel="noopener">Express interest</a>
+          </div>
         </div>
       </div>
 
@@ -444,7 +453,7 @@
             </button>
             <div class="faq-answer" hidden>
               <h4>How is MARS different from other programmes?</h4>
-              <p>MARS is <strong>part-time</strong> and <strong>hybrid</strong>. Unlike fully in-person, full-time programmes (MATS, ERA) or fully remote ones (SPAR, FIG), MARS is compatible with concurrent studies or employment for both mentors and fellows.</p>
+              <p>MARS is <strong>part-time</strong> and <strong>hybrid</strong>. Unlike full-time programmes like MATS and ERA, it is compatible with concurrent studies or employment. Unlike fully remote programmes (SPAR, FIG), participants spend time in person with their teams.</p>
               <h4>What research areas does MARS cover?</h4>
               <p><strong>Technical AI safety</strong> (AI control, interpretability, evaluations, robustness, scalable oversight) and <strong>AI governance &amp; policy</strong> (international agreements, AI law, political philosophy, compute governance).</p>
               <h4>How does the two-stage application work?</h4>

@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="MARS - Mentorship for Alignment Researchers programme at Cambridge AI Safety Hub.">
+  <title>MARS Programme | Cambridge AI Safety Hub</title>
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://caish.org/mars">
+  <meta property="og:title" content="MARS | AI Safety Research Mentorship">
+  <meta property="og:description" content="A research programme pairing early-career researchers with leading AI safety mentors. One week in person, then two to three months of remote collaboration culminating in publications.">
+  <meta property="og:image" content="https://caish.org/images/meridian-3.jpg">
+  <meta property="og:image:width" content="5616">
+  <meta property="og:image:height" content="3744">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:url" content="https://caish.org/mars">
+  <meta name="twitter:title" content="MARS | AI Safety Research Mentorship">
+  <meta name="twitter:description" content="A research programme pairing early-career researchers with leading AI safety mentors. One week in person, then two to three months of remote collaboration culminating in publications.">
+  <meta name="twitter:image" content="https://caish.org/images/meridian-3.jpg">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="/images/favicon.png">
+  <link rel="apple-touch-icon" href="/images/favicon.png">
+
+  <!-- DNS Prefetch & Preconnect -->
+  <link rel="dns-prefetch" href="https://fonts.googleapis.com">
+  <link rel="dns-prefetch" href="https://fonts.gstatic.com">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <!-- Preload critical resources -->
+  <link rel="preload" href="/styles.css?v=3df3c1ef" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <link rel="preload" href="/images/logo.png" as="image">
+  <link rel="preload" href="https://fonts.gstatic.com/s/librebaskerville/v16/kmKnZrc3Hgbbcjq75U4uslyuy4kqN-INsyY.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="https://fonts.gstatic.com/s/spacemono/v14/i7dPIFZifjKcF5UAWdDRYEF8RQ.woff2" as="font" type="font/woff2" crossorigin>
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Space+Mono:wght@400&display=swap" rel="stylesheet">
+
+  <!-- Critical CSS - Inline for instant first paint -->
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    html{font-size:16px;-webkit-font-smoothing:antialiased}
+    body{font-family:'Space Mono',monospace;background:#fbfbfa;color:#1a1a1a;line-height:1.8}
+    h1,h2,h3{font-family:'Libre Baskerville',Georgia,serif;font-weight:400}
+    h1{font-size:clamp(2rem,4vw,3rem);line-height:1.2}
+    nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(253,252,250,0.66);border-bottom:1px solid rgba(178,150,122,0.1);backdrop-filter:blur(20px) saturate(1.15);-webkit-backdrop-filter:blur(20px) saturate(1.15)}
+    .nav-inner{display:flex;justify-content:space-between;align-items:center;padding:1rem 2.5rem;max-width:1000px;margin:0 auto}
+    .logo{height:32px;opacity:0.9}.nav-home{display:flex;align-items:center;gap:0.55rem;color:#1a1a1a;text-decoration:none}.nav-wordmark{font-family:'Libre Baskerville',Georgia,serif;font-size:1.5rem;line-height:1;letter-spacing:0.01em;white-space:nowrap}
+    .nav-links{display:flex;gap:clamp(1rem,2.6vw,1.75rem);list-style:none}
+    .nav-links a{font-size:0.75rem;color:#4a4a4a;text-decoration:none}
+    .mars-hero-header{max-width:1000px;margin:0 auto;padding:7rem 2.5rem 1rem;align-items:center}
+    .mars-hero-header--centered{display:block;text-align:center}
+    .mars-hero-header--centered .mars-hero-inner{max-width:650px;margin:0 auto}
+    .mars-hero-header--centered .mars-hero-summary{margin-left:auto;margin-right:auto}
+    .mars-hero-header--centered .mars-hero-buttons{justify-content:center}
+    .mars-hero-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;max-width:880px;margin:0 auto;padding:0 2.5rem}
+    .mars-hero-grid img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block;border-radius:3px}
+    .mars-hero-summary{font-size:1rem;line-height:1.8;color:#4a4a4a;max-width:60ch;margin-bottom:2rem}
+    p{font-size:0.95rem;max-width:52ch;color:#4a4a4a}
+    .skip-link{position:absolute;top:-100px;left:0;background:#1a1a1a;color:#fefefe;padding:8px 16px;z-index:100}
+    .btn-primary{display:inline-block;padding:0.75rem 2rem;background:#1a1a1a;color:#fefefe;font-family:'Space Mono',monospace;font-size:0.8rem;text-decoration:none;border-radius:6px}
+    .nav-toggle{display:none}
+    .mars-apply-cards .mars-phase{display:flex;flex-direction:column}
+    .mars-apply-cards .btn-wrapper{margin-top:auto;padding-top:1.5rem}
+    @media(max-width:600px){.nav-links{display:none}.nav-toggle{display:block;background:none;border:none;cursor:pointer;padding:0.5rem}.nav-toggle span{display:block;width:24px;height:2px;background:#1a1a1a;margin:5px 0}.mars-hero-header{padding:6rem 1.25rem 1.5rem}.mars-hero-header--centered .mars-hero-inner{max-width:100%}.mars-hero-grid{grid-template-columns:repeat(3,1fr);padding:0 1.25rem;gap:3px}.mars-hero-buttons{flex-direction:column;align-items:stretch}.mars-hero-buttons .btn-primary{text-align:center}}
+  </style>
+
+  <!-- Styles (async) -->
+  <noscript><link rel="stylesheet" href="/styles.css?v=3df3c1ef"></noscript>
+
+  <!-- Enhancements -->
+  <script src="/enhancements.js?v=6290bc0f" defer fetchpriority="low"></script>
+
+  <!-- Service Worker Registration -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      });
+    }
+  </script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <nav>
+    <div class="nav-inner">
+      <a href="/" class="nav-home" aria-label="Cambridge AI Safety Hub home">
+        <img src="/images/logo.png" class="logo" width="50" height="50" alt="">
+        <span class="nav-wordmark">CAISH</span>
+      </a>
+      <ul class="nav-links">
+        <li class="nav-has-dropdown"><a href="/fellowship">Courses <span class="nav-caret" aria-hidden="true"></span></a><ul class="nav-dropdown"><li><a href="/fellowship">Alignment Fellowship</a></li><li><a href="/policy">UK AI Policy Course</a></li></ul></li>
+        <li><a href="/desk">Alignment Desk</a></li>
+        <li class="nav-has-dropdown"><a href="/mars" class="active">MARS <span class="nav-caret" aria-hidden="true"></span></a><ul class="nav-dropdown"><li><a href="/mars">MARS Programme</a></li><li><a href="/research">Research</a></li></ul></li>
+        <li class="nav-has-dropdown"><a href="/hardware">Verification <span class="nav-caret" aria-hidden="true"></span></a><ul class="nav-dropdown"><li><a href="/hardware">Hardware Assurance Programme</a></li></ul></li>
+        <li><a href="https://luma.com/caish" target="_blank" rel="noopener">Events</a></li>
+        <li><a href="/hiring">Careers</a></li>
+        <li><a href="/about">About</a></li>
+      </ul>
+      <button class="nav-toggle" aria-label="Open menu" id="nav-toggle">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </nav>
+
+  <div id="mobile-nav" class="mobile-nav">
+    <button class="mobile-nav-close" aria-label="Close menu" id="mobile-nav-close">&times;</button>
+    <ul>
+      <li>
+        <div class="mobile-nav-parent">
+          <a href="/fellowship">Courses</a>
+          <button class="mobile-nav-expand" aria-expanded="false" aria-label="Expand Courses menu">+</button>
+        </div>
+        <ul class="mobile-nav-children">
+          <li><a href="/fellowship" class="mobile-nav-child-link"><span class="mobile-nav-child-title">Alignment Fellowship</span></a></li>
+          <li><a href="/policy" class="mobile-nav-child-link"><span class="mobile-nav-child-title">UK AI Policy Course</span></a></li>
+        </ul>
+      </li>
+      <li><a href="/desk">Alignment Desk</a></li>
+      <li>
+        <div class="mobile-nav-parent">
+          <a href="/mars" class="active">MARS</a>
+          <button class="mobile-nav-expand" aria-expanded="false" aria-label="Expand MARS menu">+</button>
+        </div>
+        <ul class="mobile-nav-children">
+          <li><a href="/mars" class="mobile-nav-child-link"><span class="mobile-nav-child-title">MARS Programme</span></a></li>
+          <li><a href="/research" class="mobile-nav-child-link"><span class="mobile-nav-child-title">Research</span></a></li>
+        </ul>
+      </li>
+      <li>
+        <div class="mobile-nav-parent">
+          <a href="/hardware">Verification</a>
+          <button class="mobile-nav-expand" aria-expanded="false" aria-label="Expand Verification menu">+</button>
+        </div>
+        <ul class="mobile-nav-children">
+          <li><a href="/hardware" class="mobile-nav-child-link"><span class="mobile-nav-child-title">Hardware Assurance Programme</span></a></li>
+        </ul>
+      </li>
+      <li><a href="https://luma.com/caish" target="_blank" rel="noopener">Events</a></li>
+      <li><a href="/hiring">Careers</a></li>
+      <li><a href="/about">About</a></li>
+    </ul>
+  </div>
+
+  <div class="ambient-glow" aria-hidden="true"></div>
+  <main>
+
+  <section class="mars-hero-header mars-hero-header--centered" id="main-content">
+    <div class="mars-hero-inner">
+      <h1>MARS</h1>
+      <p class="mars-hero-summary">A part-time research programme pairing teams of 2&ndash;4 with experienced mentors to produce published AI safety research. We provide a one-week in-person kick-off, compute, and research management support.</p>
+    </div>
+  </section>
+
+  <div class="mars-hero-grid" aria-hidden="true">
+    <img src="/images/photos/mars/team-discussion-01.jpg" alt="" loading="eager" decoding="async">
+    <img src="/images/photos/mars/lunch-conversation-01.jpg" alt="" loading="eager" decoding="async">
+    <img src="/images/photos/mars/pair-at-laptop-01.jpg" alt="" loading="eager" decoding="async">
+  </div>
+
+  <section class="mars-section">
+    <div class="mars-content">
+
+      <div class="divider"><div class="divider-line"></div></div>
+
+      <h2>How it works</h2>
+
+      <div class="timeline-container">
+        <div class="timeline-scroll">
+          <div class="timeline-track">
+            <button class="timeline-point" data-step="1" data-title="Apply" data-content="Stage 1: Submit a general application with your background and research interests. Strong candidates will be invited to Stage 2 before the final deadline. In Stage 2, invited candidates apply directly to a specific mentor, who runs their own selection and chooses their team.">
+              <span class="timeline-number">1</span>
+              <span class="timeline-label">Apply</span>
+            </button>
+            <span class="timeline-connector"></span>
+            <button class="timeline-point" data-step="2" data-title="Prework" data-content="2-4 weeks before the kick-off, you'll meet your team, scope out your project in detail, and assign what you'll tackle during the in-person kick-off week. This will allow you to arrive ready to hit the ground running.">
+              <span class="timeline-number">2</span>
+              <span class="timeline-label">Prework</span>
+            </button>
+            <span class="timeline-connector" data-duration="2-4 weeks"></span>
+            <button class="timeline-point" data-step="3" data-title="Kick-off week" data-content="One week in person, tentatively at Trajan House in Oxford, with your mentor, fellow participants, and the CAISH team. Because you've already scoped the project and know your team, this week is about building momentum and making a serious start on the research.">
+              <span class="timeline-number">3</span>
+              <span class="timeline-label">Kick-off<br>week</span>
+            </button>
+            <span class="timeline-connector" data-duration="1 week"></span>
+            <button class="timeline-point" data-step="4" data-title="Remote phase" data-content="You'll continue working remotely part-time, at least 12 hours per week, with regular check-ins from your mentor and a research manager. We cover compute costs and provide Claude Max subscriptions for technical streams.">
+              <span class="timeline-number">4</span>
+              <span class="timeline-label">Remote<br>phase</span>
+            </button>
+            <span class="timeline-connector" data-duration="2-3 months"></span>
+            <button class="timeline-point" data-step="5" data-title="Final output" data-content="At the end of the programme, you'll present your work. We expect a concrete output: a paper, blog post, or other form that shares your research with the field.">
+              <span class="timeline-number">5</span>
+              <span class="timeline-label">Final<br>output</span>
+            </button>
+            <span class="timeline-connector"></span>
+            <button class="timeline-point" data-step="6" data-title="What comes next" data-content="We provide career support for full-time AI safety roles. Strong participants are invited to apply for Meridian's visiting researcher programme or accelerator week, where you can seek grants to continue your work.">
+              <span class="timeline-number">6</span>
+              <span class="timeline-label">What comes<br>next</span>
+            </button>
+          </div>
+        </div>
+        <div class="timeline-detail timeline-detail--hidden" id="timeline-detail"></div>
+      </div>
+
+      <div class="mars-section-image" aria-hidden="true">
+        <img src="/images/photos/mars/kickoff-talk-01.jpg" alt="" loading="lazy" decoding="async">
+      </div>
+
+      <div class="divider"><div class="divider-line"></div></div>
+
+      <h2 id="express-interest">Apply</h2>
+
+      <div class="mars-phases mars-apply-cards">
+        <div class="mars-phase mars-phase--locked">
+          <h3>Apply to Mentor</h3>
+          <p>Mentor applications for MARS VI and MARS VII closed on 31 January 2027.</p>
+        </div>
+        <div class="mars-phase">
+          <h3>Express Interest as a Fellow</h3>
+          <p>Fellow applications open soon. Be notified when they open.</p>
+          <div class="btn-wrapper">
+            <a class="btn-primary" href="https://airtable.com/appCXi35UpPOBvpdX/pagB6LPuOuldMSe6L/form" target="_blank" rel="noopener">Express interest</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"><div class="divider-line"></div></div>
+
+      <h2>Select Mentors</h2>
+      <p>A selection of mentors from past MARS rounds.</p>
+
+      <div class="mentors-grid">
+        <div class="mentor">
+          <img src="/images/mentors/tracy.png" class="mentor-photo" loading="lazy" decoding="async" width="200" height="200" alt="Tyler Tracy">
+          <h4>Tyler Tracy</h4>
+          <p class="mentor-org">Redwood Research</p>
+        </div>
+        <div class="mentor">
+          <img src="/images/mentors/rishub-jain.jpg" class="mentor-photo" loading="lazy" decoding="async" width="200" height="200" alt="Rishub Jain">
+          <h4>Rishub Jain</h4>
+          <p class="mentor-org">Google DeepMind</p>
+        </div>
+        <div class="mentor">
+          <img src="/images/mentors/kevin-wei.jpeg" class="mentor-photo" loading="lazy" decoding="async" width="200" height="200" alt="Kevin Wei">
+          <h4>Kevin Wei</h4>
+          <p class="mentor-org">RAND</p>
+        </div>
+        <div class="mentor">
+          <img src="/images/mentors/clarissa-koh.png" class="mentor-photo" loading="lazy" decoding="async" width="200" height="200" alt="Clarissa Koh">
+          <h4>Clarissa Koh</h4>
+          <p class="mentor-org">IAPS</p>
+        </div>
+        <div class="mentor">
+          <img src="/images/mentors/michelle-nie.jpeg" class="mentor-photo" loading="lazy" decoding="async" width="200" height="200" alt="Michelle Nie">
+          <h4>Michelle Nie</h4>
+          <p class="mentor-org">CNAS</p>
+        </div>
+        <div class="mentor">
+          <img src="/images/mentors/thomas-dooms.jpeg" class="mentor-photo" loading="lazy" decoding="async" width="200" height="200" alt="Thomas Dooms">
+          <h4>Thomas Dooms</h4>
+          <p class="mentor-org">Goodfire</p>
+        </div>
+        <div class="mentor">
+          <img src="/images/mentors/kevin-frazier.jpeg" class="mentor-photo" loading="lazy" decoding="async" width="200" height="200" alt="Kevin Frazier">
+          <h4>Kevin Frazier</h4>
+          <p class="mentor-org">Abundance Institute / LawAI</p>
+        </div>
+        <div class="mentor">
+          <img src="/images/mentors/peter-drotos.jpeg" class="mentor-photo" loading="lazy" decoding="async" width="200" height="200" alt="Péter Drótos">
+          <h4>Péter Drótos</h4>
+          <p class="mentor-org">Future of Life Institute</p>
+        </div>
+        <div class="mentor">
+          <img src="/images/mentors/james-petrie.jpeg" class="mentor-photo" loading="lazy" decoding="async" width="200" height="200" alt="James Petrie">
+          <h4>James Petrie</h4>
+          <p class="mentor-org">Future of Life Institute</p>
+        </div>
+        <div class="mentor">
+          <img src="/images/mentors/peter-salib.webp" class="mentor-photo" loading="lazy" decoding="async" width="200" height="200" alt="Peter Salib">
+          <h4>Peter Salib</h4>
+          <p class="mentor-org">University of Houston / Forethought</p>
+        </div>
+        <div class="mentor">
+          <img src="/images/mentors/battista-biggio.png" class="mentor-photo" loading="lazy" decoding="async" width="200" height="200" alt="Battista Biggio">
+          <h4>Battista Biggio</h4>
+          <p class="mentor-org">University of Cagliari</p>
+        </div>
+        <div class="mentor">
+          <img src="/images/mentors/james-lucassen.jpeg" class="mentor-photo" loading="lazy" decoding="async" width="200" height="200" alt="James Lucassen">
+          <h4>James Lucassen</h4>
+          <p class="mentor-org">Redwood Research</p>
+        </div>
+        <div class="mentor">
+          <img src="/images/mentors/jacob-davies.jpeg" class="mentor-photo" loading="lazy" decoding="async" width="200" height="200" alt="Jacob Davies">
+          <h4>Jacob Davies</h4>
+          <p class="mentor-org">Independent</p>
+        </div>
+        <div class="mentor">
+          <img src="/images/mentors/rhea-karty.jpeg" class="mentor-photo" loading="lazy" decoding="async" width="200" height="200" alt="Rhea Karty">
+          <h4>Rhea Karty</h4>
+          <p class="mentor-org">ERA / Harvard</p>
+        </div>
+        <div class="mentor">
+          <img src="/images/mentors/pablo-villalobos.jpeg" class="mentor-photo" loading="lazy" decoding="async" width="200" height="200" alt="Pablo Villalobos">
+          <h4>Pablo Villalobos</h4>
+          <p class="mentor-org">Independent</p>
+        </div>
+        <div class="mentor">
+          <img src="/images/mentors/yossi-gandelsman.png" class="mentor-photo" loading="lazy" decoding="async" width="200" height="200" alt="Yossi Gandelsman">
+          <h4>Yossi Gandelsman</h4>
+          <p class="mentor-org">Reve</p>
+        </div>
+        <div class="mentor">
+          <img src="/images/mentors/lindley-lentati.jpeg" class="mentor-photo" loading="lazy" decoding="async" width="200" height="200" alt="Lindley Lentati">
+          <h4>Lindley Lentati</h4>
+          <p class="mentor-org">Cambridge Inference</p>
+        </div>
+        <div class="mentor">
+          <img src="/images/mentors/tianyi-qiu.png" class="mentor-photo" loading="lazy" decoding="async" width="200" height="200" alt="Tianyi Qiu">
+          <h4>Tianyi Qiu</h4>
+          <p class="mentor-org">Prevail / Stanford</p>
+        </div>
+        <div class="mentor">
+          <img src="/images/mentors/zhonghao-he.jpeg" class="mentor-photo" loading="lazy" decoding="async" width="200" height="200" alt="Zhonghao He">
+          <h4>Zhonghao He</h4>
+          <p class="mentor-org">Prevail / Oxford</p>
+        </div>
+        <div class="mentor">
+          <img src="/images/mentors/francisco-ferreira.png" class="mentor-photo" loading="lazy" decoding="async" width="200" height="200" alt="Francisco Ferreira da Silva">
+          <h4>Francisco Ferreira da Silva</h4>
+          <p class="mentor-org">Pivotal Research</p>
+        </div>
+        <div class="mentor">
+          <img src="/images/mentors/zhijing-jin.jpg" class="mentor-photo" loading="lazy" decoding="async" width="200" height="200" alt="Zhijing Jin">
+          <h4>Zhijing Jin</h4>
+          <p class="mentor-org">University of Toronto</p>
+        </div>
+        <div class="mentor">
+          <img src="/images/mentors/samuel-simko.png" class="mentor-photo" loading="lazy" decoding="async" width="200" height="200" alt="Samuel Simko">
+          <h4>Samuel Simko</h4>
+          <p class="mentor-org">ETH Zurich</p>
+        </div>
+        <div class="mentor">
+          <img src="/images/mentors/shivam-raval.png" class="mentor-photo" loading="lazy" decoding="async" width="200" height="200" alt="Shivam Raval">
+          <h4>Shivam Raval</h4>
+          <p class="mentor-org">Harvard</p>
+        </div>
+        <div class="mentor">
+          <img src="/images/mentors/luiza-corpaci.jpeg" class="mentor-photo" loading="lazy" decoding="async" width="200" height="200" alt="Luiza Corpaci">
+          <h4>Luiza Corpaci</h4>
+          <p class="mentor-org">AMD</p>
+        </div>
+        <div class="mentor">
+          <img src="/images/mentors/elizaveta-tennant.jpg" class="mentor-photo" loading="lazy" decoding="async" width="200" height="200" alt="Elizaveta Tennant">
+          <h4>Elizaveta Tennant</h4>
+          <p class="mentor-org">Google DeepMind / UCL</p>
+        </div>
+      </div>
+
+      <div class="divider"><div class="divider-line"></div></div>
+
+      <h2>Research from MARS</h2>
+
+      <div class="research-grid">
+        <a href="https://arxiv.org/pdf/2406.11779" target="_blank" rel="noopener" class="research-card">
+          <div class="research-header">
+            <span class="research-cohort">MARS I</span>
+            <span class="research-type">Paper</span>
+          </div>
+          <h4>Compact Proofs of Model Performance via Mechanistic Interpretability</h4>
+          <p class="research-authors">Jason Gross, Rajashree Agrawal, Thomas Kwa, Euan Ong, Chun Hei Yip, Alex Gibson, Soufiane Noubir, Lawrence Chan</p>
+        </a>
+        <a href="https://arxiv.org/pdf/2512.07667" target="_blank" rel="noopener" class="research-card">
+          <div class="research-header">
+            <span class="research-cohort">MARS III</span>
+            <span class="research-type">Paper</span>
+          </div>
+          <h4>Depth-Wise Activation Steering for Honest Language Models</h4>
+          <p class="research-authors">Gracjan Góral, Marysia Winkels, Steven Basart</p>
+        </a>
+        <a href="https://openreview.net/pdf?id=hVR3023UP2" target="_blank" rel="noopener" class="research-card">
+          <div class="research-header">
+            <span class="research-cohort">MARS III</span>
+            <span class="research-type">Paper</span>
+          </div>
+          <h4>Combining Cost-Constrained Runtime Monitors for AI Safety</h4>
+          <p class="research-authors">Tim Hua, James Baskerville, Henri Lemoine, Mia Hopman, Aryan Bhatt, Tyler Tracy</p>
+          <p class="research-status">Accepted to NeurIPS 2025</p>
+        </a>
+      </div>
+      <a href="/research" class="view-all-link">View all research</a>
+
+      <div class="divider"><div class="divider-line"></div></div>
+
+      <h2>Where Our Alumni Go Next</h2>
+      <div class="alumni-orgs">
+        <div class="alumni-orgs-track">
+          <div class="alumni-org-logo"><img src="/images/apollo.png" alt="Apollo Research"></div>
+          <div class="alumni-org-logo"><img src="/images/lasr.png" alt="LASR Labs"></div>
+          <div class="alumni-org-logo"><img src="/images/mats.png" alt="MATS"></div>
+          <div class="alumni-org-logo"><img src="/images/aisi.png" alt="AISI"></div>
+          <div class="alumni-org-logo"><img src="/images/geodesic.png" alt="Geodesic Research"></div>
+          <div class="alumni-org-logo"><img src="/images/anthropic.png" alt="Anthropic"></div>
+          <div class="alumni-org-logo"><img src="/images/gray.png" alt="Gray Swan"></div>
+          <div class="alumni-org-logo alumni-org-logo--dup" aria-hidden="true"><img src="/images/apollo.png" alt=""></div>
+          <div class="alumni-org-logo alumni-org-logo--dup" aria-hidden="true"><img src="/images/lasr.png" alt=""></div>
+          <div class="alumni-org-logo alumni-org-logo--dup" aria-hidden="true"><img src="/images/mats.png" alt=""></div>
+          <div class="alumni-org-logo alumni-org-logo--dup" aria-hidden="true"><img src="/images/aisi.png" alt=""></div>
+          <div class="alumni-org-logo alumni-org-logo--dup" aria-hidden="true"><img src="/images/geodesic.png" alt=""></div>
+          <div class="alumni-org-logo alumni-org-logo--dup" aria-hidden="true"><img src="/images/anthropic.png" alt=""></div>
+          <div class="alumni-org-logo alumni-org-logo--dup" aria-hidden="true"><img src="/images/gray.png" alt=""></div>
+        </div>
+      </div>
+
+      <div class="mars-section-image" aria-hidden="true">
+        <img src="/images/meridian-10.jpg" alt="" loading="lazy" decoding="async">
+      </div>
+
+      <div class="divider"><div class="divider-line"></div></div>
+
+      <div class="mars-who-section">
+        <div class="mars-who-text">
+          <h2>Who we&rsquo;re looking for</h2>
+          <p>Many of our participants come from technical backgrounds in ML, CS, mathematics, physics, or cybersecurity, or from governance-relevant fields like law, policy, and international relations. But these are typical backgrounds, not requirements: if you have relevant experience and are motivated to work on AI safety, we encourage you to apply.</p>
+          <p>We especially want to hear from people making a career transition into AI safety. If you&rsquo;re ready to invest in a serious project, MARS is designed for you. Prior exposure through the Alignment Fellowship, Bluedot, or similar programmes is helpful but not required.</p>
+        </div>
+        <div class="mars-who-image" aria-hidden="true">
+          <img src="/images/meridian-13.jpg" alt="" loading="lazy" decoding="async">
+        </div>
+      </div>
+
+      <div class="divider"><div class="divider-line"></div></div>
+
+      <div class="fellowship-faq" aria-labelledby="mars-faq-title">
+        <div class="faq-header">
+          <h2 id="mars-faq-title" class="faq-title">FAQ</h2>
+        </div>
+        <div class="faq-accordion" data-accordion="mars-faq">
+          <article class="faq-card">
+            <button class="faq-question" aria-expanded="false">
+              <span>Basics</span>
+              <span class="faq-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-answer" hidden>
+              <h4>How is MARS different from other programmes?</h4>
+              <p>MARS is <strong>part-time</strong> and <strong>hybrid</strong>. Unlike full-time programmes like MATS and ERA, it is compatible with concurrent studies or employment. Unlike fully remote programmes (SPAR, FIG), participants spend time in person with their teams.</p>
+              <h4>What research areas does MARS cover?</h4>
+              <p><strong>Technical AI safety</strong> (AI control, interpretability, evaluations, robustness, scalable oversight) and <strong>AI governance &amp; policy</strong> (international agreements, AI law, political philosophy, compute governance).</p>
+              <h4>How does the two-stage application work?</h4>
+              <p>In <strong>Stage 1</strong>, you submit a general application with your background and interests. Strong candidates will be invited to <strong>Stage 2</strong> before the final Stage 1 deadline. In Stage 2, you apply directly to a specific mentor whose project interests you. The mentor runs their own selection (interviews, coding tests, etc.) and chooses their team.</p>
+              <h4>When does the programme run?</h4>
+              <p>Each round has 2&ndash;4 weeks of prework, a one-week in-person kick-off, then two to three months of part-time remote research ending in a final output. The in-person week is tentatively at Trajan House in Oxford. MARS VI runs in April 2027 if enough mentors sign up by 19 December, and otherwise in June or July. Express interest and we&rsquo;ll contact you when applications open.</p>
+              <h4>Is there any cost to participate?</h4>
+              <p>No. MARS is free - CAISH provides travel funding, accommodation, office space, and meals during the in-person sprint week.</p>
+              <h4>Is MARS compensated?</h4>
+              <p>No, MARS is unpaid. Participants don&rsquo;t receive a stipend or salary. CAISH covers all costs related to participation: travel and accommodation for the in-person week, meals, office space, compute, Claude Max for technical streams, and research management support.</p>
+              <h4>What support and resources are provided?</h4>
+              <p>Teams receive a compute budget, Claude Max (5x) for technical streams, a dedicated research manager, office space and catering during the sprint week, and travel funding and accommodation.</p>
+              <h4>Who runs MARS?</h4>
+              <p>The Cambridge AI Safety Hub (CAISH). The director, Justin Dollman, and the operations lead, Jojo Lee, organise the event. MARS was founded in 2024 by Chloe Li, former CAISH director and current Anthropic Fellow.</p>
+            </div>
+          </article>
+          <article class="faq-card">
+            <button class="faq-question" aria-expanded="false">
+              <span>Fellow Information</span>
+              <span class="faq-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-answer" hidden>
+              <h4>Time Commitment</h4>
+              <p>Participants should expect to spend at least 12 hours/week on their project. The programme includes 2&ndash;4 weeks of pre-work, a one-week in-person kick-off, then two to three months of part-time remote research.</p>
+              <h4>Weekly Check-Ins</h4>
+              <p>Throughout the duration of the programme, you are expected to check-in:</p>
+              <ul>
+                <li>With your teammates once a week. It&rsquo;ll be up to your team to coordinate meeting times or create co-working systems.</li>
+                <li>With your mentor at least once a week, on top of asynchronous availability.</li>
+              </ul>
+              <p>You will also be assigned a research manager who will support your work throughout the programme. While you&rsquo;ll coordinate with your team, the research manager provides external accountability and guidance to help keep your project on track.</p>
+              <p>We will also have programme-wide events and check-ins, including socials, co-working sessions, and guest speakers. More details on these events will be announced to accepted participants.</p>
+            </div>
+          </article>
+          <article class="faq-card">
+            <button class="faq-question" aria-expanded="false">
+              <span>Mentor Information</span>
+              <span class="faq-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="faq-answer" hidden>
+              <h4>Who should apply to mentor?</h4>
+              <p>Researchers with experience in AI safety who have a concrete project idea and want to supervise 2&ndash;4 early-career researchers. We&rsquo;ve had academics (professors to late-stage PhD students), research engineers, and professionals from Redwood Research, UK AISI, MIRI, Geodesic Research, GovAI, DeepMind, and more.</p>
+              <p>We&rsquo;re decidedly non-credentialist. As long as you have a well-scoped project with a theory of impact, we will take your application seriously.</p>
+              <h4>What will I need to provide?</h4>
+              <ul>
+                <li>A project description (theory of change, what fellows will do, expected output)</li>
+                <li>Application questions for prospective fellows (coding tests, essays, research design tasks - whatever fits your project)</li>
+                <li>Regular mentorship time during the remote phase (weekly team meetings at minimum)</li>
+                <li>Attendance at the in-person kick-off week is strongly preferred but not absolutely required</li>
+              </ul>
+              <h4>Time commitment</h4>
+              <p><strong>In-person</strong> (1 week): Work alongside your fellows in person. <strong>Remote</strong> (two to three months, part-time): at a minimum, a live weekly meeting with your fellows and normal asynchronous availability. The exact structure is up to you.</p>
+              <h4>Who will I mentor?</h4>
+              <p>University students and early-career researchers with an interest in AI safety. Most fellows have completed introductory AI safety programmes and have some coding/research experience. You&rsquo;ll typically have 2&ndash;4 fellows on your team, and you run Stage 2 of the application process, giving you complete control over your team&rsquo;s composition.</p>
+              <h4>What support do I get?</h4>
+              <ul>
+                <li>A curated applicant pool (saving you time during selection)</li>
+                <li>A research manager who handles logistics, runs weekly check-ins with your team, and flags problems early</li>
+                <li>Office space and infrastructure during the in-person week</li>
+                <li>Compute budget for your team if needed</li>
+              </ul>
+              <h4>What kind of output is expected?</h4>
+              <p>Almost without exception, the deliverable is one or more publications - LessWrong posts, conference papers, arXiv preprints, or academic articles.</p>
+            </div>
+          </article>
+        </div>
+        <p class="faq-footer">Questions? Email hello (at) caish (dot) org.</p>
+      </div>
+
+    </div>
+  </section>
+  </main>
+
+  <!-- Back to Top Button -->
+  <button class="back-to-top" aria-label="Back to top">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="18 15 12 9 6 15"></polyline>
+    </svg>
+  </button>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-legal">
+        Cambridge AI Safety Hub is fiscally sponsored by <a href="https://find-and-update.company-information.service.gov.uk/company/13653958" target="_blank" rel="noopener">Meridian Impact CIC</a> and funded by <a href="https://coefficientgiving.org" target="_blank" rel="noopener">Coefficient Giving</a>. <a href="/privacy">Privacy Policy</a> &middot; <a href="/terms">Terms of Service</a>
+      </div>
+      <span class="footer-copy">&copy; 2026 CAISH</span>
+    </div>
+  </footer>
+
+  <script>
+    const MobileNav = {
+      init() {
+        const nav = document.getElementById('mobile-nav');
+        const toggle = document.getElementById('nav-toggle');
+        const close = document.getElementById('mobile-nav-close');
+
+        toggle?.addEventListener('click', () => nav?.classList.add('active'));
+        close?.addEventListener('click', () => nav?.classList.remove('active'));
+        nav?.querySelectorAll('a').forEach(a => a.addEventListener('click', () => nav.classList.remove('active')));
+      }
+    };
+
+    const Timeline = {
+      init() {
+        const points = document.querySelectorAll('.timeline-point');
+        const detail = document.getElementById('timeline-detail');
+        const scroll = document.querySelector('.timeline-scroll');
+
+        if (!points.length || !detail) return;
+
+        points.forEach((point, index) => {
+          point.addEventListener('click', () => {
+            const isActive = point.classList.contains('active');
+
+            // Remove active from all points
+            points.forEach(p => p.classList.remove('active'));
+
+            if (isActive) {
+              // If clicking the same button, hide the detail panel
+              detail.classList.add('timeline-detail--hidden');
+            } else {
+              // If clicking a different button, show its content
+              point.classList.add('active');
+              this.updateDetail(point, detail);
+
+              // On mobile, scroll to show next point
+              if (window.innerWidth <= 600 && index < points.length - 1) {
+                const nextPoint = points[index + 1];
+                if (nextPoint && scroll) {
+                  nextPoint.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+                }
+              }
+            }
+          });
+        });
+      },
+
+      updateDetail(point, detail) {
+        const title = point.getAttribute('data-title');
+        const content = point.getAttribute('data-content');
+
+        detail.classList.remove('timeline-detail--hidden');
+        detail.innerHTML = '';
+        const h4 = document.createElement('h4');
+        h4.textContent = title;
+        const p = document.createElement('p');
+        p.textContent = content;
+        detail.appendChild(h4);
+        detail.appendChild(p);
+      }
+    };
+
+    const BackToTop = {
+      init() {
+        const btn = document.querySelector('.back-to-top');
+        if (!btn) return;
+        window.addEventListener('scroll', () => {
+          btn.classList.toggle('visible', window.scrollY > 400);
+        }, { passive: true });
+        btn.addEventListener('click', () => {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      }
+    };
+
+    document.readyState === 'loading'
+      ? document.addEventListener('DOMContentLoaded', () => { MobileNav.init(); Timeline.init(); BackToTop.init(); })
+      : (() => { MobileNav.init(); Timeline.init(); BackToTop.init(); })();
+  </script>
+  <script>
+    (() => {
+      const accordions = document.querySelectorAll('.faq-accordion');
+      accordions.forEach(accordion => {
+        accordion.querySelectorAll('.faq-question').forEach(button => {
+          button.addEventListener('click', () => {
+            const isOpen = button.getAttribute('aria-expanded') === 'true';
+            const answer = button.nextElementSibling;
+
+            button.setAttribute('aria-expanded', String(!isOpen));
+            button.parentElement.classList.toggle('open', !isOpen);
+
+            if (answer) {
+              answer.hidden = isOpen;
+            }
+          });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
